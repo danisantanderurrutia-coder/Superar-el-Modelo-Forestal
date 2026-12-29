@@ -421,6 +421,29 @@
     'Módulo VI: Conexión Internacional'
   ];
 
+  const NARRATIVE_ARCS = {
+    modulos: {
+      label: '📚 Arco Base: Módulos I → VI',
+      desc: 'Ciencia (I) → Relatos (II) → Ruralidad (III) → Ecología Política (IV) → Transiciones (V) → Internacional (VI). Orden temático clásico del borrador original.',
+      order: ['Módulo I: Dinámicas Ecológicas', 'Módulo II: Relatos', 'Módulo III: Vulnerabilidad y Ruralidad', 'Módulo IV: Ecología Política', 'Módulo V: Transiciones & Restauración', 'Módulo VI: Conexión Internacional']
+    },
+    particular: {
+      label: '🔥 Arco Particular → General + Cierre de Acción',
+      desc: 'Relatos (II) → Ruralidad (III) → Ciencia (I) → Ecología Política (IV) → Internacional (VI) → Transiciones (V). Engancha desde la memoria viva del fuego y cierra arriba con esperanza y acción concreta.',
+      order: ['Módulo II: Relatos', 'Módulo III: Vulnerabilidad y Ruralidad', 'Módulo I: Dinámicas Ecológicas', 'Módulo IV: Ecología Política', 'Módulo VI: Conexión Internacional', 'Módulo V: Transiciones & Restauración']
+    },
+    general: {
+      label: '🌎 Arco General → Particular (Deductivo)',
+      desc: 'Internacional (VI) → Ecología Política (IV) → Ciencia (I) → Ruralidad (III) → Relatos (II) → Transiciones (V). Va desde el patrón global del extractivismo hasta las voces en terreno y las salidas.',
+      order: ['Módulo VI: Conexión Internacional', 'Módulo IV: Ecología Política', 'Módulo I: Dinámicas Ecológicas', 'Módulo III: Vulnerabilidad y Ruralidad', 'Módulo II: Relatos', 'Módulo V: Transiciones & Restauración']
+    },
+    polifonico: {
+      label: '🎭 Arco Alternado / Polifónico',
+      desc: 'Intercala los 5 relatos testimoniales (Módulo II) como bisagras emocionales entre los bloques científicos, políticos y de restauración para que el libro respire y no se sienta denso.',
+      order: null
+    }
+  };
+
   // Estado persistido
   let state = loadState();
   let selectedId = state.articles[0]?.id || 'art-01';
@@ -484,15 +507,37 @@
     };
   }
 
-  function getPresetOrderByModules() {
+  function getOrderByArc(arcKey) {
+    if (arcKey === 'polifonico') {
+      const relatos = INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo II: Relatos').sort((a, b) => a.num - b.num);
+      const blocks = [
+        INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo I: Dinámicas Ecológicas'),
+        INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo III: Vulnerabilidad y Ruralidad'),
+        INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo IV: Ecología Política'),
+        INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo VI: Conexión Internacional'),
+        INITIAL_ARTICLES.filter(a => a.modulo === 'Módulo V: Transiciones & Restauración')
+      ];
+      const out = [];
+      blocks.forEach((blk, idx) => {
+        if (relatos[idx]) out.push(relatos[idx].id);
+        blk.sort((a, b) => a.num - b.num).forEach(a => out.push(a.id));
+      });
+      relatos.slice(blocks.length).forEach(r => out.push(r.id));
+      return out;
+    }
+    const seq = (NARRATIVE_ARCS[arcKey] && NARRATIVE_ARCS[arcKey].order) || MODULE_ORDER;
     return [...INITIAL_ARTICLES]
       .sort((a, b) => {
-        const ma = MODULE_ORDER.indexOf(a.modulo);
-        const mb = MODULE_ORDER.indexOf(b.modulo);
+        const ma = seq.indexOf(a.modulo);
+        const mb = seq.indexOf(b.modulo);
         if (ma !== mb) return (ma === -1 ? 99 : ma) - (mb === -1 ? 99 : mb);
         return a.num - b.num;
       })
       .map(a => a.id);
+  }
+
+  function getPresetOrderByModules() {
+    return getOrderByArc('modulos');
   }
 
   function createDefaultCierre() {
@@ -1162,7 +1207,10 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <select id="edOrderPresetSelect" class="form-control-admin" style="width:auto;font-size:0.76rem;padding:5px 8px;" onchange="if(this.value){window.edApplyOrderPreset(this.value);this.value='';}">
               <option value="">↕️ Aplicar Preset de Orden…</option>
-              <option value="modulos">📚 Preset por Módulos (I → VI)</option>
+              <option value="modulos">📚 Arco Base: Módulos I → VI</option>
+              <option value="particular">🔥 Arco Particular → General + Acción</option>
+              <option value="general">🌎 Arco General → Particular (Deductivo)</option>
+              <option value="polifonico">🎭 Arco Alternado / Polifónico</option>
               <option value="drive">📄 Preset Original Drive (#01 → #22)</option>
               <option value="autor">🔤 Alfabético por Autor/a (A → Z)</option>
               ${c.consolidatedOrder ? '<option value="consolidado">🔒 Restaurar Orden Consolidado</option>' : ''}
@@ -1174,6 +1222,19 @@
               📋 Copiar Índice
             </button>
           </div>
+        </div>
+
+        <!-- Guía rápida de los 4 Arcos Narrativos -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px;margin-bottom:12px;">
+          ${Object.entries(NARRATIVE_ARCS).map(([key, arc]) => {
+            const isActive = (c.activeArc || 'modulos') === key;
+            return `
+              <button type="button" onclick="window.edApplyOrderPreset('${key}')" style="text-align:left;padding:9px 11px;border-radius:7px;cursor:pointer;background:${isActive ? 'rgba(221,161,54,0.16)' : 'rgba(0,0,0,0.22)'};border:1px solid ${isActive ? 'var(--admin-accent)' : 'var(--admin-card-border)'};color:#E6ECE8;">
+                <div style="font-size:0.78rem;font-weight:700;color:${isActive ? 'var(--admin-accent-hover)' : '#FFF'};margin-bottom:3px;">${arc.label}</div>
+                <div style="font-size:0.72rem;color:#B9C8C0;line-height:1.38;">${arc.desc}</div>
+              </button>
+            `;
+          }).join('')}
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;padding-right:4px;">
@@ -1620,16 +1681,20 @@
   };
 
   window.edApplyOrderPreset = (preset) => {
-    if (preset === 'modulos') {
-      state.cierre.order = getPresetOrderByModules();
+    if (NARRATIVE_ARCS[preset]) {
+      state.cierre.order = getOrderByArc(preset);
+      state.cierre.activeArc = preset;
     } else if (preset === 'drive') {
       state.cierre.order = INITIAL_ARTICLES.map(a => a.id);
+      state.cierre.activeArc = 'drive';
     } else if (preset === 'autor') {
       state.cierre.order = [...state.articles]
         .sort((a, b) => a.autor.localeCompare(b.autor, 'es'))
         .map(a => a.id);
+      state.cierre.activeArc = 'autor';
     } else if (preset === 'consolidado' && Array.isArray(state.cierre.consolidatedOrder)) {
       state.cierre.order = [...state.cierre.consolidatedOrder];
+      state.cierre.activeArc = 'consolidado';
     }
     saveState();
     renderCierreEditorial();
