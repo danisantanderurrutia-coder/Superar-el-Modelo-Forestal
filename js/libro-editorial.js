@@ -437,10 +437,13 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.articles)) {
-          // Asegurar que todos los 22 artículos existan
+          // Asegurar que todos los 22 artículos existan y tengan checklist
           INITIAL_ARTICLES.forEach(base => {
-            if (!parsed.articles.some(a => a.id === base.id)) {
+            const existing = parsed.articles.find(a => a.id === base.id);
+            if (!existing) {
               parsed.articles.push(normalizeArticle(base));
+            } else if (!existing.checklist) {
+              Object.assign(existing, normalizeArticle(existing));
             }
           });
           return parsed;
@@ -465,12 +468,23 @@
   }
 
   function normalizeArticle(a) {
+    const hasComments = Array.isArray(a.comentariosDrive) && a.comentariosDrive.length >= 2;
     return {
       ...a,
       versions: a.versions || [], // [{ num: 1, label: 'Borrador 1', date: '...', text: '...' }]
       activeVersionNum: a.activeVersionNum || 0,
       highlights: a.highlights || [], // [{ id, versionLabel, quote, note, date }]
-      myComments: a.myComments || []  // [{ id, autor, versionLabel, texto, date }]
+      myComments: a.myComments || [],  // [{ id, autor, versionLabel, texto, date }]
+      checklist: a.checklist || {
+        b1Recibido: true,
+        revPares: hasComments,
+        obsEnviadas: a.estado === 'Con observaciones' || a.estado === 'Borrador 2 recibido' || a.estado === 'Aprobado',
+        b2Recibido: a.estado === 'Borrador 2 recibido' || a.estado === 'Aprobado',
+        apaOk: false,
+        figurasOk: Boolean(a.figuresOk),
+        estiloFormatoOk: false,
+        ccAutorizado: Boolean(a.rightsSigned)
+      }
     };
   }
 
@@ -817,8 +831,48 @@
                   <input type="checkbox" ${art.publishedAsDraft ? 'checked' : ''} onchange="window.edTogglePublish('${art.id}', this.checked)">
                   <span>🌐 Publicar Borrador en Web</span>
                 </label>
+                <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.74rem;padding:4px 10px;" onclick="window.edCopyCcLetter('${art.id}')">
+                  📋 Copiar Carta CC BY-NC-SA
+                </button>
               </div>
             </div>
+
+            <!-- Checklist Editorial por Artículo -->
+            ${(() => {
+              const cl = art.checklist || {};
+              const items = [
+                ['b1Recibido', 'Borrador 1 recibido'],
+                ['revPares', 'Revisión de 2 pares'],
+                ['obsEnviadas', 'Observaciones enviadas'],
+                ['b2Recibido', 'Borrador 2 recibido'],
+                ['apaOk', 'Referencias APA OK'],
+                ['figurasOk', 'Figuras y permisos OK'],
+                ['estiloFormatoOk', 'Estilo y formato (3–10 págs.)'],
+                ['ccAutorizado', 'Autorización CC BY-NC-SA 4.0']
+              ];
+              const done = items.filter(([k]) => cl[k]).length;
+              const pct = Math.round((done / items.length) * 100);
+              return `
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--admin-card-border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:0.74rem;color:var(--admin-accent-hover);font-weight:700;">
+                      ✅ CHECKLIST EDITORIAL DEL ARTÍCULO (${done}/${items.length} · ${pct}%)
+                    </span>
+                    <div class="progress-bar-outer" style="width:160px;height:7px;">
+                      <div class="progress-bar-inner" style="width:${pct}%;"></div>
+                    </div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(195px, 1fr));gap:6px 12px;font-size:0.79rem;">
+                    ${items.map(([k, label]) => `
+                      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:${cl[k] ? '#8CF0BA' : '#C9D6CE'};">
+                        <input type="checkbox" ${cl[k] ? 'checked' : ''} onchange="window.edToggleChecklist('${art.id}', '${k}', this.checked)">
+                        <span>${label}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            })()}
 
             <!-- Caja colapsable para Cargar/Reemplazar Borrador 1 -> Borrador 2 -> Versión Final -->
             <div id="edUploadVersionBox" style="display:none;margin-top:14px;padding:14px;background:rgba(0,0,0,0.3);border:1px dashed var(--admin-accent);border-radius:8px;">
@@ -836,6 +890,10 @@
                 <input type="text" id="edNewVersionNote" class="form-control-admin" placeholder="Nota de versión (ej. Incorpora citas APA y nueva introducción)">
               </div>
               <textarea id="edNewVersionText" class="form-control-admin" rows="6" placeholder="Pega aquí el texto literal del artículo (párrafos separados por línea en blanco). No se modifica ni resume nada."></textarea>
+              <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:0.8rem;color:#E2EAE5;cursor:pointer;background:rgba(78,130,98,0.16);padding:8px 10px;border-radius:6px;border:1px solid rgba(78,130,98,0.35);">
+                <input type="checkbox" id="edNewVersionCcCheck" ${art.rightsSigned ? 'checked' : ''} style="margin-top:2px;">
+                <span><strong>Autorización Creative Commons (CC BY-NC-SA 4.0):</strong> Confirmo que el/la autor/a autoriza la publicación abierta no comercial del texto (y eventual distribución física a precio justo para la Red por la Superación del Modelo Forestal), manteniendo su autoría original.</span>
+              </label>
               <div style="display:flex;gap:8px;margin-top:10px;">
                 <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.8rem;" onclick="window.edSaveNewVersion('${art.id}')">
                   💾 Guardar Nueva Versión
@@ -1092,6 +1150,7 @@
       return;
     }
     const nextNum = art.versions.length ? Math.max(...art.versions.map(v => v.num)) + 1 : 1;
+    const ccChecked = Boolean(document.getElementById('edNewVersionCcCheck')?.checked);
     art.versions.push({
       num: nextNum,
       label,
@@ -1100,6 +1159,12 @@
       text
     });
     art.activeVersionNum = nextNum;
+    if (art.checklist) {
+      art.checklist.b1Recibido = true;
+      if (nextNum >= 2) art.checklist.b2Recibido = true;
+      if (ccChecked) art.checklist.ccAutorizado = true;
+    }
+    if (ccChecked) art.rightsSigned = true;
     if (nextNum >= 2 && art.estado === 'Con observaciones') {
       art.estado = 'Borrador 2 recibido';
     }
@@ -1126,8 +1191,44 @@
   window.edToggleFlag = (artId, field, checked) => {
     const art = getArticle(artId);
     art[field] = checked;
+    if (art.checklist) {
+      if (field === 'rightsSigned') art.checklist.ccAutorizado = checked;
+      if (field === 'figuresOk') art.checklist.figurasOk = checked;
+    }
     saveState();
     renderEditorialRoot();
+  };
+
+  window.edToggleChecklist = (artId, key, checked) => {
+    const art = getArticle(artId);
+    if (!art.checklist) art.checklist = {};
+    art.checklist[key] = checked;
+    if (key === 'ccAutorizado') art.rightsSigned = checked;
+    if (key === 'figurasOk') art.figuresOk = checked;
+    saveState();
+    renderEditorialRoot();
+  };
+
+  window.edCopyCcLetter = (artId) => {
+    const art = getArticle(artId);
+    const letter = [
+      `AUTORIZACIÓN DE PUBLICACIÓN — LIBRO COLECTIVO «CHILE EN LLAMAS»`,
+      `Red por la Superación del Modelo Forestal (ReSuMoF)`,
+      ``,
+      `Yo, ${art.autor}, autor/a del artículo titulado «${art.titulo}», autorizo de forma no exclusiva a la Red por la Superación del Modelo Forestal a editar en formato y publicar total o parcialmente mi contribución en el libro colectivo «Chile en Llamas» (versión digital abierta y edición impresa).`,
+      ``,
+      `La obra se difundirá bajo licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0), manteniendo siempre mi autoría moral. Los eventuales ingresos por distribución de ejemplares físicos a precio justo se destinarán exclusivamente a cubrir costos de impresión, logística y actividades de defensa territorial de la Red.`,
+      ``,
+      `Confirmo asimismo que cuento con la autoría o los permisos correspondientes de las figuras/imágenes incluidas en mi texto.`,
+      ``,
+      `Firma / Confirmación por correo: ${art.autor}`,
+      `Fecha: ${new Date().toLocaleDateString('es-CL')}`
+    ].join('\n');
+    navigator.clipboard.writeText(letter).then(() => {
+      alert('Carta de autorización CC BY-NC-SA 4.0 copiada al portapapeles.');
+    }).catch(() => {
+      prompt('Copia la carta de autorización:', letter);
+    });
   };
 
   window.edToggleProjectCheck = (key, checked) => {
