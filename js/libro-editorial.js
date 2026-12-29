@@ -412,6 +412,15 @@
     }
   ];
 
+  const MODULE_ORDER = [
+    'Módulo I: Dinámicas Ecológicas',
+    'Módulo II: Relatos',
+    'Módulo III: Vulnerabilidad y Ruralidad',
+    'Módulo IV: Ecología Política',
+    'Módulo V: Transiciones & Restauración',
+    'Módulo VI: Conexión Internacional'
+  ];
+
   // Estado persistido
   let state = loadState();
   let selectedId = state.articles[0]?.id || 'art-01';
@@ -474,15 +483,6 @@
       cierre: createDefaultCierre()
     };
   }
-
-  const MODULE_ORDER = [
-    'Módulo I: Dinámicas Ecológicas',
-    'Módulo II: Relatos',
-    'Módulo III: Vulnerabilidad y Ruralidad',
-    'Módulo IV: Ecología Política',
-    'Módulo V: Transiciones & Restauración',
-    'Módulo VI: Conexión Internacional'
-  ];
 
   function getPresetOrderByModules() {
     return [...INITIAL_ARTICLES]
