@@ -1036,3 +1036,219 @@ body strong {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   TEMA EDITORIAL CLARO PROFESIONAL (POR DEFECTO EN ADMIN)
+   ========================================================================== */
+body.theme-light {
+  --admin-bg: #F4F6F5;
+  --admin-sidebar: #FFFFFF;
+  --admin-card-bg: #FFFFFF;
+  --admin-card-border: #DCE3DF;
+  --admin-text: #0F172A;
+  --admin-text-muted: #52606D;
+  --admin-accent: #1E3F32;
+  --admin-accent-hover: #142D23;
+  --admin-terracota: #B84222;
+  --admin-green: #1E6B47;
+  --admin-green-bg: #E6F4EC;
+  --admin-yellow: #B7791F;
+  --admin-yellow-bg: #FEF6E4;
+  --admin-red: #C53030;
+  --admin-red-bg: #FDECEC;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+body.theme-light p {
+  color: #334155;
+}
+
+body.theme-light h1,
+body.theme-light h2,
+body.theme-light h3,
+body.theme-light h4,
+body.theme-light h5,
+body.theme-light h6 {
+  color: #0F172A !important;
+}
+
+body.theme-light strong {
+  color: #0F172A;
+}
+
+body.theme-light .admin-sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid #DCE3DF;
+  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.04);
+}
+
+body.theme-light .sidebar-brand-title {
+  color: #11261F;
+}
+
+body.theme-light .sidebar-nav-item {
+  color: #334155;
+}
+
+body.theme-light .sidebar-nav-item:hover {
+  background: #EFF3F1;
+  color: #11261F;
+}
+
+body.theme-light .sidebar-nav-item.active {
+  background: #1E3F32;
+  color: #FFFFFF;
+}
+
+body.theme-light .sidebar-nav-item.active span {
+  color: #FFFFFF;
+}
+
+body.theme-light .admin-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #DCE3DF;
+}
+
+body.theme-light .admin-card,
+body.theme-light .kpi-box {
+  background: #FFFFFF;
+  border: 1px solid #DCE3DF;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+body.theme-light .kpi-box-value {
+  color: #11261F;
+}
+
+body.theme-light .form-control-admin {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+}
+
+body.theme-light .form-control-admin:focus {
+  border-color: #1E3F32;
+  box-shadow: 0 0 0 3px rgba(30, 63, 50, 0.12);
+}
+
+body.theme-light .btn-admin-primary {
+  background: #1E3F32;
+  color: #FFFFFF;
+  border-color: #1E3F32;
+}
+
+body.theme-light .btn-admin-primary:hover {
+  background: #142D23;
+}
+
+body.theme-light .btn-admin-outline {
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+}
+
+body.theme-light .btn-admin-outline:hover {
+  background: #F1F5F9;
+  border-color: #94A3B8;
+}
+
+body.theme-light .strategy-hero-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EEF4F0 100%) !important;
+  border: 1px solid #CBD8D1 !important;
+  color: #0F172A !important;
+}
+
+body.theme-light .strategy-hero-banner p {
+  color: #334155 !important;
+}
+
+body.theme-light .strategy-subtab-btn {
+  background: #FFFFFF;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+
+body.theme-light .strategy-subtab-btn.active {
+  background: #1E3F32;
+  color: #FFFFFF;
+  border-color: #1E3F32;
+}
+
+/* Sala Editorial en Tema Claro */
+body.theme-light .ed-article-item {
+  background: #F8FAF9;
+  border: 1px solid #DCE3DF;
+  color: #1E293B;
+}
+
+body.theme-light .ed-article-item:hover {
+  background: #EEF4F0;
+  border-color: #1E3F32;
+}
+
+body.theme-light .ed-article-item.active {
+  background: #E6F0EB;
+  border-color: #1E3F32;
+  box-shadow: 0 0 0 1px rgba(30, 63, 50, 0.25);
+}
+
+body.theme-light .ed-item-title {
+  color: #0F172A;
+}
+
+body.theme-light .ed-num-pill {
+  color: #1E6B47;
+}
+
+body.theme-light .ed-tts-bar {
+  background: #FFFFFF;
+  border: 1px solid #CBD8D1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+body.theme-light .ed-reader-body {
+  background: #FCFBF8;
+  border: 1px solid #E2E8F0;
+  color: #1E293B;
+}
+
+body.theme-light .ed-para {
+  color: #1E293B;
+}
+
+body.theme-light .ed-para:hover {
+  background: #F1F5F2;
+}
+
+body.theme-light .ed-para-speaking {
+  background: #FEF3C7 !important;
+  border-left: 3px solid #D97706;
+  color: #0F172A !important;
+}
+
+body.theme-light #pane-editorial [style*="color:#FFF"],
+body.theme-light #pane-editorial [style*="color: #FFF"],
+body.theme-light #pane-editorial [style*="color:#E2EAE5"],
+body.theme-light #pane-editorial [style*="color:#DCE4DF"],
+body.theme-light #pane-editorial [style*="color:#C9D6CE"],
+body.theme-light #pane-editorial [style*="color:#E6ECE8"] {
+  color: #1E293B !important;
+}
+
+body.theme-light #pane-editorial [style*="background:rgba(0,0,0,0.28)"],
+body.theme-light #pane-editorial [style*="background:rgba(0,0,0,0.25)"],
+body.theme-light #pane-editorial [style*="background:rgba(0,0,0,0.22)"],
+body.theme-light #pane-editorial [style*="background:rgba(0,0,0,0.2)"] {
+  background: #F8FAF9 !important;
+}
+
+body.theme-light .admin-login-overlay {
+  background: rgba(244, 246, 245, 0.94);
+}
+
+body.theme-light .admin-login-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE3DF;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}

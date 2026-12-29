@@ -16,10 +16,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Estilos -->
-<link rel="stylesheet" href="../css/style.css?v=20261127b">
-<link rel="stylesheet" href="../css/admin.css?v=20261127b">
+<link rel="stylesheet" href="../css/style.css?v=20261230b">
+<link rel="stylesheet" href="../css/admin.css?v=20261230b">
 </head>
-<body>
+<body class="theme-light">
 
 <!-- Overlay de Autenticación / Login -->
 <div class="admin-login-overlay" id="adminLoginOverlay">
@@ -141,6 +141,9 @@
       <h1 id="pageHeading">Dashboard General</h1>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="btn-admin btn-admin-outline" id="btnToggleAdminTheme" title="Cambiar entre tema claro y oscuro" onclick="(function(){const b=document.body;const isLight=b.classList.toggle('theme-light');localStorage.setItem('rf_admin_theme',isLight?'light':'dark');document.getElementById('btnToggleAdminTheme').innerText=isLight?'🌙 Oscuro':'☀️ Claro';})()">
+        🌙 Oscuro
+      </button>
       <button type="button" class="btn-admin btn-admin-primary" id="btnQuickNewPost">
         + Redactar Artículo
       </button>
@@ -1125,7 +1128,16 @@ Red por la Superación del Modelo Forestal · superacionmodeloforestal@gmail.com
 </main>
 
 <!-- Scripts -->
-<script src="../js/admin.js?v=20261230a"></script>
-<script src="../js/libro-editorial.js?v=20261230a"></script>
+<script>
+  (function(){
+    if (localStorage.getItem('rf_admin_theme') === 'dark') {
+      document.body.classList.remove('theme-light');
+      var btn = document.getElementById('btnToggleAdminTheme');
+      if (btn) btn.innerText = '☀️ Claro';
+    }
+  })();
+</script>
+<script src="../js/admin.js?v=20261230b"></script>
+<script src="../js/libro-editorial.js?v=20261230b"></script>
 </body>
 </html>
