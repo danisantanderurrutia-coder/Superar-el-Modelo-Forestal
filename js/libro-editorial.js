@@ -568,27 +568,25 @@
   }
 
   // ==========================================================================
-  // MOTOR DE AUDIOLIBRO (PORTADO DE ALMENARA)
+  // MOTOR DE AUDIOLIBRO (PORTADO DE ALMENARA · SOLO VOZ MÓNICA)
   // ==========================================================================
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
     const all = window.speechSynthesis.getVoices() || [];
-    all.sort((a, b) => {
-      const aEs = /^es/i.test(a.lang) ? 0 : /^en/i.test(a.lang) ? 1 : 2;
-      const bEs = /^es/i.test(b.lang) ? 0 : /^en/i.test(b.lang) ? 1 : 2;
-      if (aEs !== bEs) return aEs - bEs;
-      return (a.name || '').localeCompare(b.name || '');
-    });
-    tts.voices = all;
-    if (!tts.voiceURI && all.length) {
-      const pref = all.find(v => /^es-CL/i.test(v.lang)) || all.find(v => /^es/i.test(v.lang)) || all[0];
-      if (pref) tts.voiceURI = pref.voiceURI;
+    const monicaVoices = all.filter(v => /m[oó]nica/i.test(v.name || ''));
+    const chosen = monicaVoices.length
+      ? monicaVoices
+      : all.filter(v => /^es/i.test(v.lang)).slice(0, 1);
+
+    tts.voices = chosen;
+    if (chosen.length) {
+      tts.voiceURI = chosen[0].voiceURI;
     }
     const sel = document.getElementById('edTtsVoice');
     if (sel) {
-      sel.innerHTML = all.map(v =>
-        `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === tts.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
-      ).join('');
+      sel.innerHTML = chosen.length
+        ? chosen.map(v => `<option value="${escapeHtml(v.voiceURI)}" selected>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
+        : '<option value="">Mónica (es-ES)</option>';
     }
   }
 
@@ -983,7 +981,10 @@
                   ${[0.8, 1.0, 1.2, 1.5, 1.8, 2.0].map(r => `<option value="${r}" ${tts.rate === r ? 'selected' : ''}>${r}x</option>`).join('')}
                 </select>
                 <select id="edTtsVoice" class="form-control-admin" style="max-width:210px;padding:4px 8px;font-size:0.76rem;" onchange="window.edTtsSetVoice(this.value)">
-                  ${tts.voices.map(v => `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === tts.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')}
+                  ${tts.voices.length
+                    ? tts.voices.map(v => `<option value="${escapeHtml(v.voiceURI)}" selected>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
+                    : '<option value="">Mónica (es-ES)</option>'
+                  }
                 </select>
               </div>
             </div>
