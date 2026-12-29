@@ -448,8 +448,9 @@
           });
           // Asegurar objeto cierre editorial (Fase 1)
           if (!parsed.cierre) parsed.cierre = createDefaultCierre();
-          if (!Array.isArray(parsed.cierre.order) || !parsed.cierre.order.length) {
-            parsed.cierre.order = INITIAL_ARTICLES.map(a => a.id);
+          if (!parsed.cierre.orderPresetResetV1 || !Array.isArray(parsed.cierre.order) || !parsed.cierre.order.length) {
+            parsed.cierre.order = getPresetOrderByModules();
+            parsed.cierre.orderPresetResetV1 = true;
           }
           if (!parsed.cierre.alquimiaChecks) parsed.cierre.alquimiaChecks = createDefaultCierre().alquimiaChecks;
           return parsed;
@@ -474,9 +475,33 @@
     };
   }
 
+  const MODULE_ORDER = [
+    'Módulo I: Dinámicas Ecológicas',
+    'Módulo II: Relatos',
+    'Módulo III: Vulnerabilidad y Ruralidad',
+    'Módulo IV: Ecología Política',
+    'Módulo V: Transiciones & Restauración',
+    'Módulo VI: Conexión Internacional'
+  ];
+
+  function getPresetOrderByModules() {
+    return [...INITIAL_ARTICLES]
+      .sort((a, b) => {
+        const ma = MODULE_ORDER.indexOf(a.modulo);
+        const mb = MODULE_ORDER.indexOf(b.modulo);
+        if (ma !== mb) return (ma === -1 ? 99 : ma) - (mb === -1 ? 99 : mb);
+        return a.num - b.num;
+      })
+      .map(a => a.id);
+  }
+
   function createDefaultCierre() {
     return {
-      order: INITIAL_ARTICLES.map(a => a.id),
+      order: getPresetOrderByModules(),
+      orderPresetResetV1: true,
+      consolidatedOrder: null,
+      consolidatedAt: '',
+      consolidatedNote: '',
       bridges: {
         'Módulo I: Dinámicas Ecológicas': '',
         'Módulo II: Relatos': '',
@@ -1122,16 +1147,33 @@
     body.innerHTML = `
       <!-- BLOQUE 1: ESQUELETO DEL LIBRO (BOTONES REORDENABLES POR TÍTULO) -->
       <div class="admin-card" style="margin-bottom:16px;">
-        <div class="admin-card-header" style="margin-bottom:12px;">
+        <div class="admin-card-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px;">
           <div>
             <h3 style="margin:0;font-size:1.1rem;color:#FFF;">🦴 1. Esqueleto del Libro — Orden de Capítulos (Borradores)</h3>
             <small style="color:var(--admin-text-muted);font-size:0.78rem;">
-              Mueve los capítulos con ↑ / ↓ para definir el hilo narrativo antes de diagramar. Haz clic en cualquier título para abrir su ficha completa.
+              Mueve los capítulos con ↑ / ↓ para definir el hilo narrativo. Usa los presets o consolida el orden definitivo tras la discusión del equipo.
             </small>
+            ${c.consolidatedAt ? `
+              <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:#8CF0BA;">
+                🔒 Orden consolidado guardado el ${escapeHtml(c.consolidatedAt)}${c.consolidatedNote ? ' · ' + escapeHtml(c.consolidatedNote) : ''}
+              </div>
+            ` : ''}
           </div>
-          <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.78rem;" onclick="window.edCopySkeleton()">
-            📋 Copiar Índice Ordenado
-          </button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="edOrderPresetSelect" class="form-control-admin" style="width:auto;font-size:0.76rem;padding:5px 8px;" onchange="if(this.value){window.edApplyOrderPreset(this.value);this.value='';}">
+              <option value="">↕️ Aplicar Preset de Orden…</option>
+              <option value="modulos">📚 Preset por Módulos (I → VI)</option>
+              <option value="drive">📄 Preset Original Drive (#01 → #22)</option>
+              <option value="autor">🔤 Alfabético por Autor/a (A → Z)</option>
+              ${c.consolidatedOrder ? '<option value="consolidado">🔒 Restaurar Orden Consolidado</option>' : ''}
+            </select>
+            <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.76rem;background:#2F5946;border-color:#4E8262;" onclick="window.edConsolidateOrder()">
+              🔒 Consolidar Orden
+            </button>
+            <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.76rem;" onclick="window.edCopySkeleton()">
+              📋 Copiar Índice
+            </button>
+          </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;padding-right:4px;">
@@ -1575,6 +1617,33 @@
     ord[target] = tmp;
     saveState();
     renderCierreEditorial();
+  };
+
+  window.edApplyOrderPreset = (preset) => {
+    if (preset === 'modulos') {
+      state.cierre.order = getPresetOrderByModules();
+    } else if (preset === 'drive') {
+      state.cierre.order = INITIAL_ARTICLES.map(a => a.id);
+    } else if (preset === 'autor') {
+      state.cierre.order = [...state.articles]
+        .sort((a, b) => a.autor.localeCompare(b.autor, 'es'))
+        .map(a => a.id);
+    } else if (preset === 'consolidado' && Array.isArray(state.cierre.consolidatedOrder)) {
+      state.cierre.order = [...state.cierre.consolidatedOrder];
+    }
+    saveState();
+    renderCierreEditorial();
+  };
+
+  window.edConsolidateOrder = () => {
+    const note = prompt('Nota breve para este orden consolidado (ej. Acuerdo reunión Comité Editorial):', state.cierre.consolidatedNote || '');
+    if (note === null) return;
+    state.cierre.consolidatedOrder = [...state.cierre.order];
+    state.cierre.consolidatedAt = new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+    state.cierre.consolidatedNote = note.trim();
+    saveState();
+    renderCierreEditorial();
+    alert('🔒 Orden consolidado guardado. Ahora puedes restaurarlo en cualquier momento desde el selector de presets.');
   };
 
   window.edSaveBio = (artId, val) => {
