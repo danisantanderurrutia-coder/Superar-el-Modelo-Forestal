@@ -446,6 +446,12 @@
               Object.assign(existing, normalizeArticle(existing));
             }
           });
+          // Asegurar objeto cierre editorial (Fase 1)
+          if (!parsed.cierre) parsed.cierre = createDefaultCierre();
+          if (!Array.isArray(parsed.cierre.order) || !parsed.cierre.order.length) {
+            parsed.cierre.order = INITIAL_ARTICLES.map(a => a.id);
+          }
+          if (!parsed.cierre.alquimiaChecks) parsed.cierre.alquimiaChecks = createDefaultCierre().alquimiaChecks;
           return parsed;
         }
       }
@@ -463,6 +469,49 @@
         cartaDerechosModelo: false,
         entrevistas5Region: false,
         definirUnODosLibros: false
+      },
+      cierre: createDefaultCierre()
+    };
+  }
+
+  function createDefaultCierre() {
+    return {
+      order: INITIAL_ARTICLES.map(a => a.id),
+      bridges: {
+        'Módulo I: Dinámicas Ecológicas': '',
+        'Módulo II: Relatos': '',
+        'Módulo III: Vulnerabilidad y Ruralidad': '',
+        'Módulo IV: Ecología Política': '',
+        'Módulo V: Transiciones & Restauración': '',
+        'Módulo VI: Conexión Internacional': ''
+      },
+      bios: {},
+      glossary: [
+        { id: 'gl-1', term: 'D.L. 701', def: 'Decreto Ley 701 de Fomento Forestal (1974), base de los subsidios estatales a la expansión de monocultivos de pino y eucalipto en Chile.' },
+        { id: 'gl-2', term: 'Interfaz urbano-forestal', def: 'Zona de contacto directo entre viviendas/infraestructura comunitaria y plantaciones forestales continuas de alta inflamabilidad.' },
+        { id: 'gl-3', term: 'Solastalgia', def: 'Angustia psicosocial y existencial provocada por la transformación o destrucción ambiental del propio territorio habitado.' },
+        { id: 'gl-4', term: 'VPD (Déficit de Presión de Vapor)', def: 'Medida de la sequedad del aire que indica cuánta humedad extrae la atmósfera de la vegetación y el suelo, elevando el riesgo de ignición.' }
+      ],
+      colofon: {
+        titulo: 'Chile en Llamas',
+        subtitulo: 'Relatos, evidencias y acciones comunitarias frente al modelo de monocultivos forestales',
+        iniciativa: 'Red por la Superación del Modelo Forestal (ReSuMoF)',
+        coordinacion: 'Daniel Santander (Fase Editorial Meses 1–3) · Coordinación Territorial en Chile (Meses 4–6)',
+        comite: 'Daniel Santander, Silvana Ceballos, Rayén Rivera, Yanny Figueroa',
+        aliadas: 'We Kimün, Fundación Pongo, Comisión de DD.HH. de Limache, OLCA, CENSAT Agua Viva, BiofuelWatch, EPN',
+        apoyo: 'Proyecto financiado con el apoyo de Fondo Alquimia (Convocatoria Iniciativas Conjuntas 2026)',
+        isbn: 'En trámite (Cámara Chilena del Libro / Coedición independiente)',
+        licencia: 'Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)'
+      },
+      alquimiaChecks: {
+        acuerdoFasesEscrito: false,
+        isbnIniciado: false,
+        biosCompletas: false,
+        figurasAltaRes: false,
+        boletasGlosas: false,
+        listasAsistencia: false,
+        respaldoAudiovisual: false,
+        analiticaWebReal: false
       }
     };
   }
@@ -689,8 +738,11 @@
         <button type="button" class="strategy-subtab-btn ${activeSubtab === 'articulos' ? 'active' : ''}" onclick="window.edSwitchSubtab('articulos')">
           📚 1. Lector, Audiolibro & Versiones (22 Artículos)
         </button>
+        <button type="button" class="strategy-subtab-btn ${activeSubtab === 'cierre' ? 'active' : ''}" onclick="window.edSwitchSubtab('cierre')">
+          🏛️ 2. Cierre Editorial, Esqueleto, Colofón & Alquimia
+        </button>
         <button type="button" class="strategy-subtab-btn ${activeSubtab === 'monitoreo' ? 'active' : ''}" onclick="window.edSwitchSubtab('monitoreo')">
-          📊 2. Monitoreo Global del Proyecto (Drive, Fondos y Entrevistas)
+          📊 3. Monitoreo Drive & Alertas
         </button>
       </div>
 
@@ -699,6 +751,8 @@
 
     if (activeSubtab === 'articulos') {
       renderArticlesWorkspace();
+    } else if (activeSubtab === 'cierre') {
+      renderCierreEditorial();
     } else {
       renderProjectMonitor();
     }
@@ -1047,6 +1101,157 @@
     `;
   }
 
+  function renderCierreEditorial() {
+    const body = document.getElementById('edSubtabBody');
+    if (!body) return;
+    const c = state.cierre || createDefaultCierre();
+    const col = c.colofon || {};
+    const alq = c.alquimiaChecks || {};
+    const modules = Object.keys(c.bridges || {});
+
+    const orderedArticles = c.order
+      .map(id => state.articles.find(a => a.id === id))
+      .filter(Boolean);
+
+    body.innerHTML = `
+      <!-- BLOQUE 1: ESQUELETO DEL LIBRO (BOTONES REORDENABLES POR TÍTULO) -->
+      <div class="admin-card" style="margin-bottom:16px;">
+        <div class="admin-card-header" style="margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:1.1rem;color:#FFF;">🦴 1. Esqueleto del Libro — Orden de Capítulos (Borradores)</h3>
+            <small style="color:var(--admin-text-muted);font-size:0.78rem;">
+              Mueve los capítulos con ↑ / ↓ para definir el hilo narrativo antes de diagramar. Haz clic en cualquier título para abrir su ficha completa.
+            </small>
+          </div>
+          <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.78rem;" onclick="window.edCopySkeleton()">
+            📋 Copiar Índice Ordenado
+          </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;padding-right:4px;">
+          ${orderedArticles.map((art, idx) => `
+            <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.28);border:1px solid var(--admin-card-border);border-radius:7px;padding:8px 10px;">
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <button type="button" class="btn-admin btn-admin-outline" style="padding:1px 7px;font-size:0.7rem;" onclick="window.edMoveOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
+                <button type="button" class="btn-admin btn-admin-outline" style="padding:1px 7px;font-size:0.7rem;" onclick="window.edMoveOrder(${idx}, 1)" ${idx === orderedArticles.length - 1 ? 'disabled' : ''} title="Bajar">↓</button>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--admin-accent-hover);min-width:28px;font-weight:700;">${String(idx + 1).padStart(2, '0')}.</span>
+              <button type="button" onclick="window.edJumpToArticle('${art.id}')" style="flex:1;text-align:left;background:none;border:none;color:#FFF;cursor:pointer;padding:0;">
+                <div style="font-size:0.86rem;font-weight:600;line-height:1.3;">${escapeHtml(art.titulo)}</div>
+                <div style="font-size:0.74rem;color:var(--admin-text-muted);">${escapeHtml(art.autor)} · <span style="color:#8CF0BA;">${escapeHtml(art.modulo)}</span> · ${escapeHtml(art.estado)}</div>
+              </button>
+              <input type="text" class="form-control-admin" style="width:240px;font-size:0.74rem;padding:5px 8px;" placeholder="Biografía breve (2–3 líneas)..." value="${escapeHtml((c.bios && c.bios[art.id]) || '')}" onchange="window.edSaveBio('${art.id}', this.value)">
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: PIEZAS PUENTE POR MÓDULO + GLOSARIO COLABORATIVO -->
+      <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:16px;" class="ed-bottom-grid">
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:8px;">🌉 2. Párrafos Puente por Módulo</h3>
+          <p style="font-size:0.8rem;color:var(--admin-text-muted);margin-bottom:12px;">
+            Breve presentación (1 párrafo) al inicio de cada bloque para conectar la ciencia, la geografía y los testimonios.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${modules.map(mod => `
+              <div>
+                <label style="font-size:0.76rem;color:var(--admin-accent-hover);font-weight:600;display:block;margin-bottom:4px;">${escapeHtml(mod)}</label>
+                <textarea class="form-control-admin" rows="2" placeholder="Escribe aquí el párrafo puente introductorio para ${escapeHtml(mod)}..." onchange="window.edSaveBridge('${escapeHtml(mod)}', this.value)">${escapeHtml((c.bridges && c.bridges[mod]) || '')}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:8px;">📘 3. Glosario de Conceptos Clave</h3>
+          <p style="font-size:0.8rem;color:var(--admin-text-muted);margin-bottom:12px;">
+            Términos breves para que dirigentes vecinales y estudiantes lean el libro con la misma fluidez.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:12px;">
+            ${(c.glossary || []).map(g => `
+              <div style="background:rgba(0,0,0,0.25);border-left:3px solid var(--admin-accent);padding:8px 10px;border-radius:4px;font-size:0.8rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="color:var(--admin-accent-hover);">${escapeHtml(g.term)}</strong>
+                  <button type="button" style="color:#FFA8A8;font-size:0.72rem;" onclick="window.edDeleteGlossary('${g.id}')">✕</button>
+                </div>
+                <div style="color:#DCE4DF;margin-top:2px;">${escapeHtml(g.def)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <form onsubmit="window.edAddGlossary(event)" style="display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--admin-card-border);">
+            <input type="text" id="edGlTerm" class="form-control-admin" required placeholder="Concepto (ej. Carbono negro / Black carbon)" style="font-size:0.8rem;padding:6px 10px;">
+            <input type="text" id="edGlDef" class="form-control-admin" required placeholder="Definición breve y cercana..." style="font-size:0.8rem;padding:6px 10px;">
+            <button type="submit" class="btn-admin btn-admin-outline" style="font-size:0.78rem;align-self:flex-start;">+ Agregar al Glosario</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- BLOQUE 3: FICHA MAESTRA DE COLOFÓN / ISBN + FASES Y RENDICIÓN FONDO ALQUIMIA -->
+      <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;" class="ed-bottom-grid">
+        <div class="admin-card" style="margin:0;">
+          <div class="admin-card-header" style="margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1.05rem;color:#FFF;">⚖️ 4. Ficha Maestra de Colofón, Créditos e ISBN</h3>
+            <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.76rem;" onclick="window.edCopyColofon()">
+              📋 Copiar Colofón
+            </button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.8rem;">
+            ${[
+              ['titulo', 'Título definitivo'],
+              ['subtitulo', 'Subtítulo'],
+              ['iniciativa', 'Iniciativa / Organización editora'],
+              ['coordinacion', 'Coordinación General y Fases'],
+              ['comite', 'Comité Editorial'],
+              ['aliadas', 'Organizaciones Aliadas'],
+              ['apoyo', 'Reconocimiento Financiamiento'],
+              ['isbn', 'ISBN (Cámara Chilena del Libro / Coedición)'],
+              ['licencia', 'Licencia Abierta']
+            ].map(([field, label]) => `
+              <div>
+                <label style="font-size:0.72rem;color:var(--admin-text-muted);display:block;margin-bottom:2px;">${label}</label>
+                <input type="text" class="form-control-admin" style="font-size:0.8rem;padding:6px 10px;" value="${escapeHtml(col[field] || '')}" onchange="window.edSaveColofon('${field}', this.value)">
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:8px;">💰 5. Fases & Rendición Fondo Alquimia ($5.000.000 CLP)</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:rgba(78,130,98,0.16);border:1px solid rgba(78,130,98,0.35);padding:10px;border-radius:6px;font-size:0.78rem;">
+              <strong style="color:#8CF0BA;display:block;margin-bottom:4px;">MESES 1–3 · FASE EDITORIAL</strong>
+              Cierre editorial, revisión de 22 artículos, diagramación, colofón, ISBN y maqueta digital.
+            </div>
+            <div style="background:rgba(221,161,54,0.14);border:1px solid rgba(221,161,54,0.35);padding:10px;border-radius:6px;font-size:0.78rem;">
+              <strong style="color:var(--admin-accent-hover);display:block;margin-bottom:4px;">MESES 4–6 · FASE TERRITORIAL</strong>
+              Traspaso a coordinación en Chile: retiro de imprenta, logística de gira (Biobío/Valparaíso) y rendiciones locales.
+            </div>
+          </div>
+
+          <strong style="font-size:0.78rem;color:var(--admin-accent-hover);display:block;margin-bottom:8px;">Checklist de Cierre y Respaldos Día 1:</strong>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:0.8rem;">
+            ${[
+              ['acuerdoFasesEscrito', 'Acuerdo interno por escrito de fases (Meses 1–3 vs. Meses 4–6)'],
+              ['isbnIniciado', 'Trámite de ISBN iniciado (Cámara Chilena del Libro / coedición)'],
+              ['biosCompletas', 'Biografías cortas (2–3 líneas) de los 22 autores unificadas'],
+              ['figurasAltaRes', 'Figuras y mapas en alta resolución verificados para imprenta'],
+              ['boletasGlosas', 'Carpeta de boletas por glosa (traslados, alimentación, materiales, impresión)'],
+              ['listasAsistencia', 'Plantilla de listas de asistencia para encuentros de gira'],
+              ['respaldoAudiovisual', 'Respaldo fotográfico/audiovisual + disco duro de archivo'],
+              ['analiticaWebReal', 'Analítica web real (GoatCounter/Cloudflare) para rendir descargas y visitas']
+            ].map(([k, label]) => `
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:${alq[k] ? '#8CF0BA' : '#DCE4DF'};">
+                <input type="checkbox" ${alq[k] ? 'checked' : ''} onchange="window.edToggleAlquimiaCheck('${k}', this.checked)">
+                <span>${label}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProjectMonitor() {
     const body = document.getElementById('edSubtabBody');
     if (!body) return;
@@ -1234,6 +1439,89 @@
   window.edToggleProjectCheck = (key, checked) => {
     state.projectChecks[key] = checked;
     saveState();
+  };
+
+  window.edMoveOrder = (idx, delta) => {
+    const ord = state.cierre.order;
+    const target = idx + delta;
+    if (target < 0 || target >= ord.length) return;
+    const tmp = ord[idx];
+    ord[idx] = ord[target];
+    ord[target] = tmp;
+    saveState();
+    renderCierreEditorial();
+  };
+
+  window.edSaveBio = (artId, val) => {
+    if (!state.cierre.bios) state.cierre.bios = {};
+    state.cierre.bios[artId] = val.trim();
+    saveState();
+  };
+
+  window.edSaveBridge = (mod, val) => {
+    if (!state.cierre.bridges) state.cierre.bridges = {};
+    state.cierre.bridges[mod] = val.trim();
+    saveState();
+  };
+
+  window.edAddGlossary = (e) => {
+    e.preventDefault();
+    const term = (document.getElementById('edGlTerm')?.value || '').trim();
+    const def = (document.getElementById('edGlDef')?.value || '').trim();
+    if (!term || !def) return;
+    state.cierre.glossary.push({ id: 'gl-' + Date.now(), term, def });
+    saveState();
+    renderCierreEditorial();
+  };
+
+  window.edDeleteGlossary = (id) => {
+    state.cierre.glossary = (state.cierre.glossary || []).filter(g => g.id !== id);
+    saveState();
+    renderCierreEditorial();
+  };
+
+  window.edSaveColofon = (field, val) => {
+    if (!state.cierre.colofon) state.cierre.colofon = {};
+    state.cierre.colofon[field] = val.trim();
+    saveState();
+  };
+
+  window.edToggleAlquimiaCheck = (key, checked) => {
+    if (!state.cierre.alquimiaChecks) state.cierre.alquimiaChecks = {};
+    state.cierre.alquimiaChecks[key] = checked;
+    saveState();
+    renderCierreEditorial();
+  };
+
+  window.edCopySkeleton = () => {
+    const ordered = state.cierre.order.map(id => state.articles.find(a => a.id === id)).filter(Boolean);
+    const lines = [
+      '# ESQUELETO DEL LIBRO — CHILE EN LLAMAS',
+      '',
+      ...ordered.map((a, i) => `${i + 1}. **${a.titulo}** — *${a.autor}* (${a.modulo})`)
+    ];
+    navigator.clipboard.writeText(lines.join('\n')).then(() => alert('Índice ordenado copiado al portapapeles.'));
+  };
+
+  window.edCopyColofon = () => {
+    const col = state.cierre.colofon || {};
+    const autores = state.cierre.order
+      .map(id => state.articles.find(a => a.id === id))
+      .filter(Boolean)
+      .map(a => a.autor)
+      .join(', ');
+    const text = [
+      `${col.titulo || ''}: ${col.subtitulo || ''}`,
+      `Iniciativa: ${col.iniciativa || ''}`,
+      `Coordinación General: ${col.coordinacion || ''}`,
+      `Comité Editorial: ${col.comite || ''}`,
+      `Autorías: ${autores}`,
+      `Organizaciones Aliadas: ${col.aliadas || ''}`,
+      `Financiamiento: ${col.apoyo || ''}`,
+      `ISBN: ${col.isbn || ''}`,
+      `Licencia: ${col.licencia || ''}`
+    ].join('\n');
+    navigator.clipboard.writeText(text).then(() => alert('Ficha maestra de Colofón copiada al portapapeles.'));
   };
 
   window.edUpdateRubric = (artId, key, val, max) => {
