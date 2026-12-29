@@ -741,8 +741,11 @@
         <button type="button" class="strategy-subtab-btn ${activeSubtab === 'cierre' ? 'active' : ''}" onclick="window.edSwitchSubtab('cierre')">
           🏛️ 2. Cierre Editorial, Esqueleto, Colofón & Alquimia
         </button>
+        <button type="button" class="strategy-subtab-btn ${activeSubtab === 'gira' ? 'active' : ''}" onclick="window.edSwitchSubtab('gira')">
+          🎤 3. Gira, QR Proyectable & Kit de Ponencia
+        </button>
         <button type="button" class="strategy-subtab-btn ${activeSubtab === 'monitoreo' ? 'active' : ''}" onclick="window.edSwitchSubtab('monitoreo')">
-          📊 3. Monitoreo Drive & Alertas
+          📊 4. Monitoreo Drive & Alertas
         </button>
       </div>
 
@@ -753,6 +756,8 @@
       renderArticlesWorkspace();
     } else if (activeSubtab === 'cierre') {
       renderCierreEditorial();
+    } else if (activeSubtab === 'gira') {
+      renderGiraYKit();
     } else {
       renderProjectMonitor();
     }
@@ -1252,6 +1257,125 @@
     `;
   }
 
+  function renderGiraYKit() {
+    const body = document.getElementById('edSubtabBody');
+    if (!body) return;
+
+    const qrTargetUrl = 'https://danisantanderurrutia-coder.github.io/Superar-el-Modelo-Forestal/incendios.html#libro-chile-en-llamas';
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=10&data=${encodeURIComponent(qrTargetUrl)}`;
+
+    body.innerHTML = `
+      <!-- BLOQUE 1: CALENDARIO DE GIRA + QR ÚNICO PROYECTABLE -->
+      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:16px;" class="ed-bottom-grid">
+        <div class="admin-card" style="margin:0;">
+          <div class="admin-card-header" style="margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:1.08rem;color:#FFF;">📍 1. Calendario de Gira & Encuentros (Fase Territorial)</h3>
+              <small style="color:var(--admin-text-muted);font-size:0.78rem;">
+                Coordinación de fechas, sedes, organizaciones convocantes y enlace a Google Form de inscripción (cupos, alimentación y materiales).
+              </small>
+            </div>
+            <a href="../incendios.html#gira-encuentros" target="_blank" class="btn-admin btn-admin-outline" style="font-size:0.76rem;">
+              Ver Público ↗
+            </a>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:0.83rem;">
+            <div style="background:rgba(0,0,0,0.28);border-left:3px solid var(--admin-accent);padding:10px 12px;border-radius:6px;">
+              <strong style="color:var(--admin-accent-hover);">Encuentro 01 · Concepción (Universidad de Concepción — UdeC)</strong>
+              <div style="color:#DCE4DF;margin-top:3px;">Enfoque: Ciencia climática, carbono negro, dioxinas, hidrología, concentración de la tierra y Nahuelbuta.</div>
+              <div style="color:var(--admin-text-muted);font-size:0.75rem;margin-top:4px;">Convocan: ReSuMoF · We Kimün · Fundación Pongo · Estudiantes/AIFBN</div>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.28);border-left:3px solid #D64020;padding:10px 12px;border-radius:6px;">
+              <strong style="color:#FFA8A8;">Encuentro 02 · Talcahuano (Territorial Comunitario)</strong>
+              <div style="color:#DCE4DF;margin-top:3px;">Enfoque: Interfaz urbano-forestal, Parque Ecológico Cerro Isla y humedales, Tribunal DD.NN. Biobío y Solastalgia.</div>
+              <div style="color:var(--admin-text-muted);font-size:0.75rem;margin-top:4px;">Convocan: ReSuMoF · Organizaciones de Talcahuano · Juntas de Vecinos</div>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.28);border-left:3px solid #4E8262;padding:10px 12px;border-radius:6px;">
+              <strong style="color:#8CF0BA;">Encuentro 03 · Valparaíso / Limache (Zona Central)</strong>
+              <div style="color:#DCE4DF;margin-top:3px;">Enfoque: Testimonios en terreno 5ª Región, memoria post-incendios y prevención comunitaria.</div>
+              <div style="color:var(--admin-text-muted);font-size:0.75rem;margin-top:4px;">Convocan: ReSuMoF · Comisión de DD.HH. de Limache · Colectivos 5ª Región</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--admin-card-border);">
+            <label style="font-size:0.74rem;color:var(--admin-accent-hover);display:block;margin-bottom:4px;">🔗 Enlace a Google Form de Inscripción (para estimar cupos y logística):</label>
+            <div style="display:flex;gap:8px;">
+              <input type="url" id="edGiraFormUrl" class="form-control-admin" placeholder="https://docs.google.com/forms/d/e/..." value="${escapeHtml((state.cierre && state.cierre.giraFormUrl) || '')}" onchange="window.edSaveGiraFormUrl(this.value)" style="font-size:0.8rem;">
+              <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.76rem;white-space:nowrap;" onclick="window.edCopyGiraInvite()">📋 Copiar Convocatoria</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR ÚNICO PROYECTABLE -->
+        <div class="admin-card" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+          <div>
+            <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:6px;">📱 2. QR Único Proyectable para Charlas</h3>
+            <p style="font-size:0.8rem;color:var(--admin-text-muted);margin-bottom:14px;">
+              Proyecta este QR al final de cada presentación para que los asistentes accedan directo al libro, calendario y descarga gratuita del PDF.
+            </p>
+            <div style="background:#FFF;padding:12px;border-radius:10px;display:inline-block;box-shadow:0 10px 26px rgba(0,0,0,0.4);">
+              <img src="${qrImgUrl}" alt="QR Libro Chile en Llamas" width="210" height="210" style="display:block;">
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--admin-accent-hover);margin-top:10px;word-break:break-all;">
+              ${qrTargetUrl}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;width:100%;justify-content:center;flex-wrap:wrap;">
+            <a href="${qrImgUrl}" target="_blank" download="QR-Libro-Chile-en-Llamas.png" class="btn-admin btn-admin-primary" style="font-size:0.78rem;">
+              ⬇ Abrir / Guardar QR (PNG)
+            </a>
+            <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.78rem;" onclick="navigator.clipboard.writeText('${qrTargetUrl}').then(() => alert('Enlace del libro copiado.'))">
+              📋 Copiar Enlace
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: KIT DE PONENCIA DESCENTRALIZADA (GUION 20-30 MIN + PREGUNTAS DETONANTES) -->
+      <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;" class="ed-bottom-grid">
+        <div class="admin-card" style="margin:0;">
+          <div class="admin-card-header" style="margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;color:#FFF;">🎙️ 3. Kit de Ponencia — Guion Base (20–30 min)</h3>
+              <small style="color:var(--admin-text-muted);font-size:0.76rem;">
+                Diseñado para que cualquier integrante de la Red o autor/a local pueda presentar el libro en asambleas o foros.
+              </small>
+            </div>
+            <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.76rem;" onclick="window.edCopyPonenciaKit()">
+              📋 Copiar Kit Completo
+            </button>
+          </div>
+
+          <ol style="margin:0 0 0 18px;font-size:0.83rem;color:#E2EAE5;display:flex;flex-direction:column;gap:8px;line-height:1.5;">
+            <li><strong>Apertura (3 min) — Por qué «Chile en Llamas»:</strong> Presentar la Red por la Superación del Modelo Forestal y el sentido político del libro: unir ciencia, memoria territorial y herramientas prácticas de acción.</li>
+            <li><strong>Bloque 1 (6 min) — Ciencia y Combustible Continuo:</strong> Mostrar por qué no son «incendios naturales» sino tormentas de fuego alimentadas por monocultivos de pino y eucalipto (sequedad de cuencas, carbono negro en glaciares, dioxinas e hidrofobicidad del suelo).</li>
+            <li><strong>Bloque 2 (6 min) — Historia, Concentración de Tierra y Despojo:</strong> El legado del D.L. 701, la interfaz urbano-forestal y la especulación inmobiliaria (Nahuelbuta, Itata, Biobío, 5ª Región).</li>
+            <li><strong>Bloque 3 (6 min) — Voces, Solastalgia y Resistencia Comunitaria:</strong> Leer un fragmento breve de un relato territorial del libro sobre salud mental, pérdidas y organización vecinal.</li>
+            <li><strong>Bloque 4 (5 min) — Transiciones y Propuestas Concretas:</strong> Ley «1.000 Metros de Vida», restauración con bosque nativo, Derechos de la Naturaleza y defensa de humedales/cerros isla (ej. Talcahuano).</li>
+            <li><strong>Cierre (3 min) — Proyección de QR y Debate:</strong> Proyectar el QR único para acceso digital, circular lista de asistencia (Fondo Alquimia) y abrir ronda de preguntas detonantes.</li>
+          </ol>
+        </div>
+
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:8px;">💬 4. Hoja de Preguntas Detonantes para Asambleas</h3>
+          <p style="font-size:0.8rem;color:var(--admin-text-muted);margin-bottom:12px;">
+            Preguntas abiertas para activar la conversación territorial al cerrar la exposición:
+          </p>
+          <ul style="margin:0 0 0 18px;font-size:0.83rem;color:#E2EAE5;display:flex;flex-direction:column;gap:9px;line-height:1.5;">
+            <li><em>«¿A cuántos metros están las plantaciones forestales o matorrales sin manejo de las casas, escuelas o postas de este territorio?»</em></li>
+            <li><em>«¿Qué ha pasado con el agua de los esteros, pozos o APR de nuestra comuna en los últimos 15 años?»</em></li>
+            <li><em>«¿Cómo se vivió la emergencia en el último incendio y qué funcionó realmente desde la organización vecinal?»</em></li>
+            <li><em>«¿Qué tendría que existir en esa franja de 1.000 metros alrededor de nuestro pueblo en lugar de pino y eucalipto?»</em></li>
+            <li><em>«¿Qué acción concreta podemos acordar hoy como comunidad usando este libro como respaldo técnico y político?»</em></li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProjectMonitor() {
     const body = document.getElementById('edSubtabBody');
     if (!body) return;
@@ -1522,6 +1646,44 @@
       `Licencia: ${col.licencia || ''}`
     ].join('\n');
     navigator.clipboard.writeText(text).then(() => alert('Ficha maestra de Colofón copiada al portapapeles.'));
+  };
+
+  window.edSaveGiraFormUrl = (val) => {
+    if (!state.cierre) state.cierre = createDefaultCierre();
+    state.cierre.giraFormUrl = val.trim();
+    saveState();
+  };
+
+  window.edCopyGiraInvite = () => {
+    const formUrl = (state.cierre && state.cierre.giraFormUrl) || 'https://danisantanderurrutia-coder.github.io/Superar-el-Modelo-Forestal/incendios.html#gira-encuentros';
+    const msg = [
+      `🔥 INVITACIÓN — PRESENTACIÓN DEL LIBRO COLECTIVO «CHILE EN LLAMAS»`,
+      `Relatos, evidencias y acciones comunitarias frente al modelo de monocultivos forestales.`,
+      ``,
+      `📍 Próximos encuentros territoriales: Concepción (UdeC), Talcahuano y Valparaíso/Limache.`,
+      `📚 22 capítulos de comunidades, ciencia independiente y organizaciones aliadas.`,
+      `🔗 Inscripción gratuita y ficha del libro: ${formUrl}`
+    ].join('\n');
+    navigator.clipboard.writeText(msg).then(() => alert('Texto de convocatoria copiado al portapapeles.'));
+  };
+
+  window.edCopyPonenciaKit = () => {
+    const kit = [
+      `KIT DE PONENCIA — LIBRO COLECTIVO «CHILE EN LLAMAS» (20–30 MIN)`,
+      `1. Apertura (3 min): Qué es la Red por la Superación del Modelo Forestal y por qué este libro.`,
+      `2. Ciencia y Combustible Continuo (6 min): Monocultivos, carbono negro, dioxinas, hidrofobicidad y crisis hídrica.`,
+      `3. Ecología Política (6 min): D.L. 701, concentración de la tierra, interfaz urbano-forestal y especulación.`,
+      `4. Voces y Solastalgia (6 min): Lectura de fragmento testimonial real y salud mental comunitaria.`,
+      `5. Transiciones y Acción (5 min): 1.000 Metros de Vida, bosque nativo, Derechos de la Naturaleza y humedales.`,
+      `6. Cierre (3 min): Proyectar QR único (https://danisantanderurrutia-coder.github.io/Superar-el-Modelo-Forestal/incendios.html#libro-chile-en-llamas), lista de asistencia y debate.`,
+      ``,
+      `PREGUNTAS DETONANTES:`,
+      `- ¿A cuántos metros están las plantaciones de nuestras casas, escuelas o APR?`,
+      `- ¿Qué ha pasado con el agua de nuestra cuenca en los últimos 15 años?`,
+      `- ¿Qué debería existir en los 1.000 metros alrededor de nuestro pueblo en lugar de monocultivo?`,
+      `- ¿Qué acción concreta podemos acordar hoy usando este libro como respaldo?`
+    ].join('\n');
+    navigator.clipboard.writeText(kit).then(() => alert('Kit de Ponencia completo copiado al portapapeles.'));
   };
 
   window.edUpdateRubric = (artId, key, val, max) => {
