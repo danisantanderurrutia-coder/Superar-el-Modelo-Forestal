@@ -708,9 +708,13 @@
     const activeVer = getActiveVersion(art);
     const rubricTotal = getRubricTotal(art);
 
-    // Preparar párrafos para el lector y TTS
+    // Preparar párrafos para el lector y TTS (soporta doble salto o salto simple largo)
     tts.paragraphs = activeVer && activeVer.text
-      ? activeVer.text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+      ? activeVer.text.split(/\n{2,}|\r\n\r\n/).flatMap(block => {
+          const b = block.trim();
+          if (!b) return [];
+          return b.length > 900 ? b.split(/\n/).map(x => x.trim()).filter(Boolean) : [b];
+        })
       : [];
 
     body.innerHTML = `
@@ -1056,7 +1060,15 @@
 
   window.edToggleUploadBox = () => {
     const box = document.getElementById('edUploadVersionBox');
-    if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    if (!box) return;
+    const willOpen = box.style.display === 'none' || !box.style.display;
+    box.style.display = willOpen ? 'block' : 'none';
+    if (willOpen) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        document.getElementById('edNewVersionText')?.focus();
+      }, 250);
+    }
   };
 
   window.edReadLocalFile = (input) => {
@@ -1280,8 +1292,39 @@
   window.edTtsSetRate = (r) => { tts.rate = r; if (tts.playing && !tts.paused) speakParagraph(tts.currentIdx); };
   window.edTtsSetVoice = (uri) => { tts.voiceURI = uri; if (tts.playing && !tts.paused) speakParagraph(tts.currentIdx); };
 
+  // Precarga automática de los textos literales reales (Borrador 1) desde data/libro-borradores-v1.json
+  async function preloadRealDraftsFromJson() {
+    try {
+      const resp = await fetch('../data/libro-borradores-v1.json?v=20261229');
+      if (!resp.ok) return;
+      const map = await resp.json();
+      let changed = false;
+      state.articles.forEach(art => {
+        const rawText = map[art.id];
+        if (rawText && rawText.trim().length > 0 && (!art.versions || art.versions.length === 0)) {
+          art.versions = [{
+            num: 1,
+            label: 'Borrador 1',
+            note: 'Texto literal extraído directamente de Google Drive (carpeta ARTÍCULOS)',
+            date: 'Drive (v1)',
+            text: rawText.trim()
+          }];
+          art.activeVersionNum = 1;
+          changed = true;
+        }
+      });
+      if (changed) {
+        saveState();
+        renderEditorialRoot();
+      }
+    } catch (e) {
+      console.warn('No se pudo precargar data/libro-borradores-v1.json:', e);
+    }
+  }
+
   // Inicializar al cargar el DOM
   document.addEventListener('DOMContentLoaded', () => {
     renderEditorialRoot();
+    preloadRealDraftsFromJson();
   });
 })();
