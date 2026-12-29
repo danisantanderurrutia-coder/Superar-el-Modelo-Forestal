@@ -24,172 +24,93 @@ const initialBlogPosts = [
   },
   {
     id: 'post-1',
-    cat: 'Comunicados',
-    isDraft: false,
-    titulo: 'Rechazo ciudadano a nueva ampliación industrial en el Biobío',
-    fecha: '28 de Agosto, 2026',
+    cat: 'Borradores',
+    isDraft: true,
+    titulo: '[BORRADOR] Rechazo ciudadano a nueva ampliación industrial en el Biobío',
+    fecha: 'Borrador en edición',
     autor: 'Mesa Coordinadora de la Red',
     territorio: 'Golfo de Arauco / Concepción',
     img: 'https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Las organizaciones de la Red firman una declaración exigiendo al Servicio de Evaluación Ambiental el rechazo del proyecto de ampliación de riles en el Golfo de Arauco.',
+    resumen: 'Borrador de declaración territorial sobre proyectos de ampliación industrial en el Golfo de Arauco.',
     contenido: `
-      <p>Frente al reingreso del proyecto de ampliación del sistema de descarga de residuos industriales líquidos al mar por parte de la industria celulosa, las más de 40 organizaciones agrupadas en la Red por la Superación del Modelo Forestal manifestamos nuestro categórico rechazo.</p>
-      <p>Las comunidades pesqueras artesanales y lafkenche de la zona han documentado durante más de dos décadas la pérdida sostenida de bancos naturales de mariscos y la acidificación localizada de las aguas costeras. Exigimos una moratoria inmediata a nuevas inversiones contaminantes y la reconversión de los procesos productivos.</p>
-      <p>Convocamos a una asamblea abierta en el puerto de Coronel este sábado 12 de septiembre para definir el plan de movilización birregional.</p>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para la versión definitiva del comunicado oficial de la Red sobre proyectos industriales en el Golfo de Arauco.</p>
     `,
-    comentarios: [
-      {
-        autor: 'Marcos Cayupi',
-        territorio: 'Lof Mapu Arauco',
-        fecha: '29 de Agosto, 2026',
-        texto: 'Total respaldo desde Arauco. No permitiremos más ductos en el mar que destruyan la pesca de subsistencia.'
-      },
-      {
-        autor: 'Camila Retamal',
-        territorio: 'Coronel Despierta',
-        fecha: '30 de Agosto, 2026',
-        texto: 'Excelente declaración. Estaremos presentes en la asamblea con la delegación juvenil.'
-      }
-    ]
+    comentarios: []
   },
   {
     id: 'post-2',
-    cat: 'Investigación',
-    isDraft: false,
-    titulo: 'Catastro 2026: El 82% del agua en camiones aljibe va a comunas forestales',
-    fecha: '15 de Agosto, 2026',
+    cat: 'Borradores',
+    isDraft: true,
+    titulo: '[BORRADOR] Catastro: Agua en camiones aljibe y comunas forestales',
+    fecha: 'Borrador en edición',
     autor: 'Equipo Técnico & SIG de la Red',
     territorio: 'Regiones de Maule a La Araucanía',
     img: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Análisis de presupuestos municipales revela el gasto millonario que el Fisco desembolsa anualmente para compensar el desecamiento provocado por el monocultivo de eucalipto.',
+    resumen: 'Borrador de nota técnica sobre gasto público en camiones aljibe y superficie forestal comunal.',
     contenido: `
-      <p>Un exhaustivo cruce de datos de la Subdere, municipios rurales y la Dirección General de Aguas (DGA) realizado por el equipo de investigación de la Red comprobó una correlación directa y alarmante: el 82% del gasto público en camiones aljibe se concentra en comunas donde las plantaciones de pino y eucalipto superan el 50% de la superficie comunal.</p>
-      <p>Mientras las empresas forestales continúan exportando celulosa y madera aserrada con amplias utilidades, el Estado de Chile y los municipios deben gastar más de 38 mil millones de pesos anuales para llevar 50 litros diarios por persona a familias que antes contaban con vertientes vivas y esteros caudalosos.</p>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para cargar los datos verificados y el texto definitivo del catastro hídrico.</p>
     `,
-    comentarios: [
-      {
-        autor: 'Ing. Rodrigo Valenzuela',
-        territorio: 'Hidrología Comunitaria',
-        fecha: '16 de Agosto, 2026',
-        texto: 'El dato de los 50 litros por persona es demoledor. Es el estándar de supervivencia de la OMS en zonas de guerra aplicado en pleno campo chileno.'
-      }
-    ]
+    comentarios: []
   },
   {
     id: 'post-3',
-    cat: 'Campañas',
-    isDraft: false,
-    titulo: 'Campaña "1.000 Metros de Vida": Cortafuegos obligatorios para los pueblos',
-    fecha: '20 de Julio, 2026',
-    autor: 'Comité de Prevención Territorial Santa Juana',
+    cat: 'Borradores',
+    isDraft: true,
+    titulo: '[BORRADOR] Campaña "1.000 Metros de Vida": Cortafuegos obligatorios',
+    fecha: 'Borrador en edición',
+    autor: 'Comité de Prevención Territorial',
     territorio: 'Santa Juana / Purén / Tomé',
     img: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Iniciativa ciudadana para exigir que las empresas forestales retiren plantaciones de alta inflamabilidad de los perímetros urbanos antes de la próxima temporada estival.',
+    resumen: 'Borrador de campaña ciudadana por franjas de amortiguación libres de monocultivos alrededor de áreas pobladas.',
     contenido: `
-      <p>La tragedia de los megaincendios de 2017 y 2023 demostró que los cortafuegos tradicionales de 15 o 30 metros son completamente inútiles frente a tormentas de fuego con pavesas que vuelan a más de 800 metros de distancia impulsadas por vientos puelche.</p>
-      <p>Nuestra propuesta de ley ciudadana '1.000 Metros de Vida' establece una zona de amortiguación de un kilómetro libre de pino y eucalipto alrededor de todas las áreas pobladas, escuelas rurales y centros de salud, reemplazándolos por agricultura campesina, huertos y bosque nativo higrófilo.</p>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para el texto final y convocatoria de la campaña ciudadana "1.000 Metros de Vida".</p>
     `,
-    comentarios: [
-      {
-        autor: 'Gladys Morales',
-        territorio: 'Junta de Vecinos San Ramón, Santa Juana',
-        fecha: '21 de Julio, 2026',
-        texto: 'En 2023 perdimos todo porque los pinos estaban a 10 metros del patio de mi casa. Los 1.000 metros son cuestión de vida o muerte.'
-      },
-      {
-        autor: 'Bernardo San Martín',
-        territorio: 'Purén',
-        fecha: '23 de Julio, 2026',
-        texto: 'Adherimos desde Purén. Tenemos que presentar este proyecto con urgencia en el Congreso.'
-      }
-    ]
+    comentarios: []
   },
   {
     id: 'post-4',
     cat: 'Borradores',
     isDraft: true,
-    titulo: '[BORRADOR EN REVISIÓN] Protocolo Vecinal: Cómo auditar fajas cortafuego antes del verano',
-    fecha: 'Septiembre 2026 (Borrador de Trabajo)',
+    titulo: '[BORRADOR] Protocolo Vecinal: Auditoría de fajas cortafuego',
+    fecha: 'Borrador en edición',
     autor: 'Comisión de Emergencia & Defensa Civil',
     territorio: 'Secano Interior y Cordillera de la Costa',
     img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Guía técnica en elaboración para que juntas de vecinos rurales y comités de seguridad puedan medir y denunciar la falta de fajas preventivas en predios colindantes.',
+    resumen: 'Borrador de guía vecinal para medir y denunciar falta de fajas preventivas en predios colindantes.',
     contenido: `
-      <p><strong>DOCUMENTO DE TRABAJO COMUNITARIO - ENVIAR OBSERVACIONES</strong></p>
-      <p>Este protocolo provee los pasos técnicos y jurídicos para que las comunidades rurales identifiquen predios en estado de abandono o con biomasa excesiva de pino insigne y eucalipto sin despeje perimetral reglamentario:</p>
-      <ol style="margin-left:20px;margin-bottom:16px;">
-        <li>Identificación de rol del predio mediante el portal del SII y mapas comunales abiertos.</li>
-        <li>Medición de distancia mínima entre faja de copas y cierres perimetrales perimetrales de viviendas (mínimo exigible según ordenanzas municipales vigentes).</li>
-        <li>Generación de ficha fotográfica georreferenciada con marca de tiempo.</li>
-        <li>Ingreso coordinado de denuncias ante la Conaf, Juzgado de Policía Local y delegación presidencial provincial.</li>
-      </ol>
-      <p><em>Por favor deja en los comentarios tus sugerencias de redacción para la versión final que se imprimirá para los territorios.</em></p>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para la versión final del protocolo vecinal de auditoría de cortafuegos.</p>
     `,
-    comentarios: [
-      {
-        autor: 'Esteban Pino',
-        territorio: 'Brigada Comunitaria Quillón',
-        fecha: 'Hace 2 días',
-        texto: 'Sugiero añadir una plantilla descargable para la carta de denuncia al juzgado de policía local para facilitar el trámite a las dirigentas.'
-      }
-    ]
+    comentarios: []
   },
   {
     id: 'post-5',
     cat: 'Borradores',
     isDraft: true,
-    titulo: '[BORRADOR TÉCNICO] Estudio de Humedad: Bosque Nativo vs Eucaliptal en Secano Costero',
-    fecha: 'Septiembre 2026 (Borrador de Trabajo)',
+    titulo: '[BORRADOR] Estudio de Humedad: Bosque Nativo vs Eucaliptal',
+    fecha: 'Borrador en edición',
     autor: 'Grupo de Ecología y Restauración Aplicada',
     territorio: 'Cordillera de la Costa (Maule y Biobío)',
     img: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Mediciones preliminares de sensores de humedad en los primeros 40 cm de suelo demuestran que el sotobosque nativo retiene hasta un 340% más agua en pleno enero.',
+    resumen: 'Borrador de nota técnica sobre humedad de suelo bajo dosel nativo versus plantaciones exóticas.',
     contenido: `
-      <p><strong>BORRADOR PREVIO A PUBLICACIÓN CIENTÍFICA CIUDADANA</strong></p>
-      <p>Durante la temporada estival 2025-2026 se instalaron 18 estaciones de monitoreo continuo de humedad volumétrica de suelo y temperatura a nivel de hojarasca en dos parcelas colindantes en la comuna de Empedrado: una de renoval nativo de hualo (<em>Nothofagus glauca</em>) y otra de plantación comercial de <em>Eucalyptus globulus</em> de 14 años.</p>
-      <p>Resultados preliminares clave:</p>
-      <ul style="margin-left:20px;margin-bottom:16px;">
-        <li>El suelo bajo dosel nativo mantuvo un promedio de 22% de humedad volumétrica durante la ola de calor de enero, mientras que el eucaliptal descendió a 6.4%, ingresando en punto de marchitez permanente.</li>
-        <li>La temperatura en la superficie del suelo bajo eucaliptal alcanzó los 44.8 °C con hojarasca altamente pirogénica, frente a los 26.2 °C bajo dosel nativo multiespecie.</li>
-      </ul>
-      <p>Este informe será presentado como sustento técnico para declarar zonas de exclusión forestal en cabeceras de cuenca.</p>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para publicar los resultados validados del monitoreo de humedad de suelo.</p>
     `,
-    comentarios: [
-      {
-        autor: 'Dra. Verónica Sanhueza',
-        territorio: 'U. de Concepción',
-        fecha: 'Ayer',
-        texto: 'Excelente rigurosidad. Recomiendo agregar el gráfico de déficit de presión de vapor (VPD) para correlacionar con la probabilidad de ignición de pavesas.'
-      }
-    ]
+    comentarios: []
   },
   {
     id: 'post-6',
     cat: 'Borradores',
     isDraft: true,
-    titulo: '[BORRADOR DECLARACIÓN] Minuta Política: Posición ante el Proyecto de Ley de Fomento Forestal',
-    fecha: 'Septiembre 2026 (Borrador de Trabajo)',
+    titulo: '[BORRADOR] Minuta Política: Posición ante Ley de Fomento Forestal',
+    fecha: 'Borrador en edición',
     autor: 'Equipo Jurídico & Político de la Red',
     territorio: 'Nivel Nacional / Congreso',
     img: 'https://images.unsplash.com/photo-1494825514961-674db1ac2700?auto=format&fit=crop&w=800&q=80',
-    resumen: 'Minuta de indicaciones para parlamentarios: exigencia de derogación definitiva de cualquier subsidio directo o indirecto a monocultivos y reorientación de fondos a restauración ecológica comunitaria.',
+    resumen: 'Borrador de minuta legislativa sobre subsidios forestales, restauración hidrológica y responsabilidad civil.',
     contenido: `
-      <p><strong>PROPUESTA DE ARTICULADO Y MINUTA DE DEBATE LEGISLATIVO</strong></p>
-      <p>Ante la tramitación del nuevo marco legal de fomento, la Red plantea tres ejes intransables:</p>
-      <ol style="margin-left:20px;margin-bottom:16px;">
-        <li><strong>Fin a los subsidios al raleo y poda para grandes patrimonios:</strong> El Estado no puede continuar financiando la mitigación del riesgo inherente a un modelo de negocio privado altamente rentable y destructivo.</li>
-        <li><strong>Fondo Nacional de Restauración Hidrológica:</strong> Los recursos deben ser transferidos directamente a comités de agua potable rural y municipios para adquirir franjas de amortiguación y plantar bosque nativo.</li>
-        <li><strong>Responsabilidad Civil Objetiva por Incendios:</strong> Las empresas tenedoras de predios forestales continuos deben responder económicamente por los daños a terceros cuando el fuego se origine o propague a través de sus monocultivos sin planes preventivos certificados.</li>
-      </ol>
+      <p><strong>BORRADOR DE TRABAJO</strong> — Espacio reservado para la minuta política definitiva consensuada por la Red.</p>
     `,
-    comentarios: [
-      {
-        autor: 'Héctor Nahuelcura',
-        territorio: 'Comunidades del Lanalhue',
-        fecha: 'Hace 5 horas',
-        texto: 'Fundamental recalcar el punto 3 de responsabilidad civil. Hasta ahora las forestales cobran seguros y el costo social lo pagan las familias quemadas.'
-      }
-    ]
+    comentarios: []
   }
 ];
 
@@ -215,7 +136,7 @@ function getBlogPosts() {
           if (existingIdx === -1) {
             parsed.unshift(basePost);
             changed = true;
-          } else if (basePost.id === 'post-libro-prelanzamiento') {
+          } else if (basePost.id === 'post-libro-prelanzamiento' || /^post-[1-6]$/.test(basePost.id)) {
             parsed[existingIdx] = basePost;
             changed = true;
           }

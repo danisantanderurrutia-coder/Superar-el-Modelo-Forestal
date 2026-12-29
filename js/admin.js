@@ -253,6 +253,7 @@ const tabTitles = {
   denuncias: 'Moderación de Denuncias del Mapa',
   articulos: 'Gestión de Artículos & Borradores',
   biblioteca: 'Biblioteca Documental & Medios',
+  editorial: 'Sala Editorial — Libro «Chile en Llamas»',
   estrategia: 'Estrategia Comunicacional 360° & Pitch: «Chile en Llamas»',
   ajustes: 'Ajustes Institucionales & Respaldo'
 };

@@ -1,0 +1,1287 @@
+/* ==========================================================================
+   SALA EDITORIAL — LIBRO COLECTIVO "CHILE EN LLAMAS"
+   Gestión interna de los 22 artículos reales, versionado (Borrador 1 -> 2 -> Final),
+   Plugin de Audiolibro (portado de Almenara), Destacados, Comentarios del Comité
+   y Rúbrica de Evaluación (PAUTA 100 pts).
+   ========================================================================== */
+
+(function () {
+  const STORAGE_KEY = 'rf_libro_editorial_v1';
+
+  // Catálogo real de los 22 artículos de la carpeta ARTÍCULOS y pestaña Contribuciones (LIBRO Chile en Llamas)
+  const INITIAL_ARTICLES = [
+    {
+      id: 'art-01',
+      num: 1,
+      autor: 'Rodrigo Araneda',
+      titulo: 'Concentrar la tierra es concentrar el fuego. Por qué los mega incendios del centro-sur de Chile no son un accidente',
+      modulo: 'Módulo IV: Ecología Política',
+      tipo: 'Divulgación científica / Ensayo',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1pWwCCrwIOae1OnW1ZrJl9cy3sqH8nXOf/edit',
+      comentariosDrive: [
+        { autor: 'Silvana', texto: 'Descripción en lenguaje simple. Favorece el aprendizaje social de verdades constatadas. Mejoras: Aumentar tamaño de mapas. Sugerencia: Agregar una mini introducción en su texto.' },
+        { autor: 'Rayén', texto: 'Agregar una breve introducción que hable de la investigación que antecede al presente artículo (memoria de pregrado del autor), así se puede eliminar la mención a la misma a lo largo del texto.' },
+        { autor: 'Yanny', texto: 'Es una propuesta muy sólida que sintoniza de manera sobresaliente con el espíritu y los objetivos del libro. Aceptado con observaciones menores: pulir redacción final, normalizar citas en formato APA, ajustar el cierre y verificar el permiso de publicación del mapa.' }
+      ],
+      pendientes: ['Agrandar mapas y verificar permiso', 'Normalizar citas APA', 'Mini introducción'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-02',
+      num: 2,
+      autor: 'Rayén Rivera',
+      titulo: 'Monocultivos inflamables: historia crítica del modelo forestal chileno y su relación con mega-incendios',
+      modulo: 'Módulo IV: Ecología Política',
+      tipo: 'Científico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1YpTqgi6aNYLLRftP2jVnlIBCQomBdlkf/edit',
+      comentariosDrive: [
+        { autor: 'Yanny', texto: 'El artículo es una síntesis crítica muy sólida y bien documentada que aporta un marco histórico, ecológico y climático de gran utilidad para el libro. Se sugiere verificar la autorización de las figuras, aligerar puntualmente el tono académico en las partes donde se densifica y, de ser posible, fortalecer el cierre con orientaciones más concretas para las comunidades.' }
+      ],
+      pendientes: ['Verificar autorización de figuras', 'Aligerar tono académico en pasajes densos'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 25, estilo: 15, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-03',
+      num: 3,
+      autor: 'Pedro Fernández',
+      titulo: 'Parque Ecológico en Talcahuano, en la interfaz urbano forestal del cerro isla y sus humedales',
+      modulo: 'Módulo V: Transiciones & Restauración',
+      tipo: 'Comunitario / Propositivo',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/18yO8-I9IP2HBv3mfVnYyK1tO_SGJH6Dw/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'No queda claro si es un ensayo o una recopilación de información para establecer la necesidad de crear un Parque Ecológico en Talcahuano. Se aleja de los objetivos del libro. Las primeras 5 páginas prácticamente no hablan de incendios. La redacción debe mejorar bastante.' },
+        { autor: 'Yanny', texto: 'Aceptado con observaciones. Aporta una mirada comunitaria y propositiva muy necesaria sobre la defensa de un cerro isla y sus humedales; requiere corrección de estilo y puntuación rigurosa, referencias en formato APA, síntesis para reforzar el eje temático y reemplazo de gráficas de redes sociales por fotografías debidamente rotuladas.' }
+      ],
+      pendientes: ['Sintetizar primeras páginas', 'Corrección de estilo y APA', 'Reemplazar gráficas de RRSS por fotos rotuladas'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 15, rigurosidad: 15, estilo: 10, formato: 10, grafico: 0 }
+    },
+    {
+      id: 'art-04',
+      num: 4,
+      autor: 'Verónica González',
+      titulo: 'Nos pasó el fuego: un relato del incendio forestal en Chile',
+      modulo: 'Módulo II: Relatos',
+      tipo: 'Relato',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1U7qaqxhclPDSkKA6CFwXL1KrxNhAuBbLjK33abBzFEU/edit',
+      comentariosDrive: [
+        { autor: 'Daniel', texto: 'Trabajo ya publicado (en boletín WRM). Consultar por los derechos de autor de la página en la que está publicado el texto. Consultar si puede entregar las fotos en mejor calidad.' }
+      ],
+      pendientes: ['Confirmar derechos de republicación (WRM)', 'Solicitar fotos en mejor calidad'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-05',
+      num: 5,
+      autor: 'Jorge Félez',
+      titulo: 'Modelo forestal y des-Ordenación del Territorio en el Borde Costero Nahuelbutano Norte: monocultivo, especulación inmobiliaria y construcción de riesgo',
+      modulo: 'Módulo IV: Ecología Política',
+      tipo: 'Académico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://drive.google.com/file/d/10FDqJaR3sNycwv9JjAeu0Mzg-8aGvVqo/view',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Interesante, con argumentos bien fundamentados y buen uso de imágenes y mapas.' },
+        { autor: 'Yanny', texto: 'Aporte de gran valor técnico y político. Aceptado con observaciones muy menores: reducir la extensión a un máximo de 10 páginas, incorporar las referencias en formato APA y suavizar puntualmente el vocabulario técnico.' }
+      ],
+      pendientes: ['Reducir extensión a máx. 10 págs.', 'Incorporar referencias APA'],
+      rightsSigned: false,
+      figuresOk: true,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 15, formato: 10, grafico: 20 }
+    },
+    {
+      id: 'art-06',
+      num: 6,
+      autor: 'Janny Figueroa Ayala',
+      titulo: 'De Recurso a Ser Vivo: La Naturaleza como Sujeto de Derechos y la Sabiduría Ancestral como Vía de Sensibilización Ambiental frente al Modelo Forestal en el Biobío',
+      modulo: 'Módulo V: Transiciones & Restauración',
+      tipo: 'Académico (Ciencias sociales)',
+      estado: 'En revisión',
+      driveUrl: 'https://drive.google.com/file/d/14zAFBUOCNoe0vV1cBISceLZS-F4q2tCp/view',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Muy bien redactado, metodológicamente impecable, se alinea con los objetivos del libro.' }
+      ],
+      pendientes: ['Segunda revisión par'],
+      rightsSigned: false,
+      figuresOk: true,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 25, estilo: 20, formato: 15, grafico: 20 }
+    },
+    {
+      id: 'art-07',
+      num: 7,
+      autor: 'Nicolás Salazar',
+      titulo: 'No normalicemos los incendios forestales, son parte de un extractivo forestal catastrófico que debemos cambiar',
+      modulo: 'Módulo II: Relatos',
+      tipo: 'Relato',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1TsTCz8K5NN0lX4KjnlNZYeyIGH0jD8516pLZ77afgqk/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Valioso aporte de vivencias, reflexiones y propuestas. Agregar fotos lo haría aún más vivencial, más humano. Hay que mejorar un poco la redacción.' },
+        { autor: 'Yanny', texto: 'Encarna con mucha fuerza el espíritu testimonial y político del libro. Se sugiere incorporar al menos una figura pertinente, respaldar con referencias en formato APA los estudios y hechos citados, y realizar una corrección ortotipográfica completa.' }
+      ],
+      pendientes: ['Agregar al menos 1 figura/foto', 'Referencias APA', 'Corrección ortotipográfica'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 15, estilo: 20, formato: 15, grafico: 0 }
+    },
+    {
+      id: 'art-08',
+      num: 8,
+      autor: 'Javiera Rodríguez Olguín',
+      titulo: 'Cielo negro y ocaso contaminado en el asedio forestal',
+      modulo: 'Módulo III: Vulnerabilidad y Ruralidad',
+      tipo: 'Ensayo / Relato',
+      estado: 'Con observaciones',
+      driveUrl: 'https://drive.google.com/file/d/19TMG8vL6fjmNMS9ukjv8uaTfx_PYdQ5s/view',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Habría que considerar una revisión profunda de este artículo. Es bastante redundante, no queda claro si es un ensayo o una opinión personal sobre las forestales.' },
+        { autor: 'Daniel', texto: 'El trabajo es bueno en espíritu pero gotea por todos lados. Se puede mejorar la redacción para que se lean las evidencias de forma más clara. Falta tratamiento ortográfico. Revisar si este tipo de trabajos nos pone en problemas legales por el nivel de cuestionamiento y acusaciones.' }
+      ],
+      pendientes: ['Revisión profunda de redacción y claridad', 'Revisión legal de afirmaciones'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 15, rigurosidad: 10, estilo: 10, formato: 10, grafico: 0 }
+    },
+    {
+      id: 'art-09',
+      num: 9,
+      autor: 'Daniel Santander',
+      titulo: 'Ambiente, Clima y riesgo de Incendios en tiempos de Monocultivos Forestales',
+      modulo: 'Módulo I: Dinámicas Ecológicas',
+      tipo: 'Científico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1SZBk2raAWdrVAnmRRyUgLl1NvPlwabUZ6qafbj4hTTs/edit',
+      comentariosDrive: [
+        { autor: 'Daniel', texto: 'Faltan las referencias.' },
+        { autor: 'Yanny', texto: 'El artículo ofrece un aporte científico-técnico de alto nivel que enriquece notablemente el propósito del libro. Su mayor mérito es explicar con claridad sistémica cómo los megaincendios en monocultivos son motores de retroalimentación climática, fuentes masivas de emisiones tóxicas y detonantes del colapso de servicios ecosistémicos e hídricos. Citas incompletas y referencias en borrador.' }
+      ],
+      pendientes: ['Completar citas en el texto', 'Formatear Referencias APA'],
+      rightsSigned: false,
+      figuresOk: true,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 15, estilo: 20, formato: 15, grafico: 20 }
+    },
+    {
+      id: 'art-10',
+      num: 10,
+      autor: 'Roberto Trincado y Matías Reyes',
+      titulo: 'Prevención de incendios forestales',
+      modulo: 'Módulo I: Dinámicas Ecológicas',
+      tipo: 'Científico',
+      estado: 'Recibido',
+      driveUrl: 'https://drive.google.com/drive/folders/14C-TGQaWzUqIRS5Rn-ru4n5zW9w4G9ts',
+      comentariosDrive: [
+        { autor: 'Silvana', texto: 'El autor envió una nueva versión el 5 de octubre.' }
+      ],
+      pendientes: ['Pendiente evaluación de 2 pares'],
+      rightsSigned: false,
+      figuresOk: true,
+      publishedAsDraft: false,
+      rubric: { relevancia: 0, rigurosidad: 0, estilo: 0, formato: 0, grafico: 20 }
+    },
+    {
+      id: 'art-11',
+      num: 11,
+      autor: 'María Cristina Huerta Fuentes et al.',
+      titulo: 'Ante los megaincendios del 2023 la comunidad del Biobío convoca al Tribunal Internacional por los Derechos de la Naturaleza para juzgar al modelo forestal',
+      modulo: 'Módulo V: Transiciones & Restauración',
+      tipo: 'Científico',
+      estado: 'Recibido',
+      driveUrl: 'https://docs.google.com/document/d/1MdfxRrJ5xDwp03wkjmw-E6cGQ870EwKK/edit',
+      comentariosDrive: [],
+      pendientes: ['Pendiente evaluación de 2 pares'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 0, rigurosidad: 0, estilo: 0, formato: 0, grafico: 0 }
+    },
+    {
+      id: 'art-12',
+      num: 12,
+      autor: 'Sergio Baffoni',
+      titulo: 'Planting the Fire: Industrial Plantations, Land Use and Wildfire Risk',
+      modulo: 'Módulo VI: Conexión Internacional',
+      tipo: 'Científico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/115mWzMc-IEjquhwDPg2fb8oLcw3_Z46NfLsZ68RtKuI/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Para un libro de carácter internacional está excelente. Las ilustraciones son muy útiles. Si se va a traducir hay que definir quién lo traduce y de qué manera se ajusta a los objetivos del libro y al contexto nacional.' },
+        { autor: 'Daniel', texto: 'Se le debe pedir al autor corregir el formato de las imágenes y de las citas a APA. Requerir imágenes enviadas por separado.' }
+      ],
+      pendientes: ['Definir traducción y adaptación a Chile', 'Citas APA e imágenes por separado'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 15, formato: 10, grafico: 10 }
+    },
+    {
+      id: 'art-13',
+      num: 13,
+      autor: 'Robinson Torres y Nicolás Suazo',
+      titulo: 'Paisajes inflamables y ruralidad: Una mirada socioambiental de los megaincendios forestales en Chile',
+      modulo: 'Módulo III: Vulnerabilidad y Ruralidad',
+      tipo: 'Académico / Socioambiental',
+      estado: 'Recibido',
+      driveUrl: 'https://docs.google.com/document/d/1BEqitaTzqAjIzJYQGfbpbzSydnyzHXhu/edit',
+      comentariosDrive: [],
+      pendientes: ['Pendiente evaluación de 2 pares'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 0, rigurosidad: 0, estilo: 0, formato: 0, grafico: 0 }
+    },
+    {
+      id: 'art-14',
+      num: 14,
+      autor: 'Lucio Cuenca (OLCA)',
+      titulo: 'Memoria, resistencia y restauración frente al modelo forestal',
+      modulo: 'Módulo IV: Ecología Política',
+      tipo: 'Académico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1d6h2fbzXV3Qhqk-qZ2hZ564GIDRO5s8f/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Excelente, pero un poco extenso y en un lenguaje demasiado académico. Podría incorporar al menos una figura.' },
+        { autor: 'Yanny', texto: 'Contribución de gran envergadura política y analítica. Aceptado con observaciones: incorporar al menos una figura pertinente, completar y normalizar el apartado de referencias en formato APA, eliminar repetición señalada y verificar ajuste a la extensión máxima.' }
+      ],
+      pendientes: ['Incorporar al menos 1 figura', 'Normalizar APA y ajustar extensión'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 15, formato: 10, grafico: 0 }
+    },
+    {
+      id: 'art-15',
+      num: 15,
+      autor: 'Verónica González y Marién González-Hidalgo',
+      titulo: 'Solastalgia, memoria y resistencia en el Chile incendiado por los monocultivos forestales',
+      modulo: 'Módulo III: Vulnerabilidad y Ruralidad',
+      tipo: 'Académico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1Z6YbqrDaGTex7vgzt3i-3NgdBBGt6KFA/edit',
+      comentariosDrive: [
+        { autor: 'Yanny', texto: 'Aporte imprescindible y profundamente humano sobre secuelas psicosociales, corporales y de género. Aceptado con observaciones menores: depurar referencias en formato APA, suavizar algunos pasajes académicos y rotular formalmente la fotografía.' }
+      ],
+      pendientes: ['Depurar referencias APA', 'Rotular fotografía'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 18, formato: 15, grafico: 15 }
+    },
+    {
+      id: 'art-16',
+      num: 16,
+      autor: 'Daniela Mendoza y Linda González (CENSAT)',
+      titulo: 'Bosques, memoria y fuego: transformación ecológica y cultural en Colombia',
+      modulo: 'Módulo VI: Conexión Internacional',
+      tipo: 'Académico / Comparado',
+      estado: 'Con observaciones',
+      driveUrl: 'https://drive.google.com/drive/folders/1o5ajQlz_a8h_jpSyZivRm2d7trRVi82K',
+      comentariosDrive: [
+        { autor: 'Daniel', texto: 'Excelente introducción, logra conectar con la emocionalidad que buscamos transmitir, puede servir de ejemplo. Gran uso de ejemplos e historias locales. Se puede trabajar más en la conclusión para que no termine como un simple punteo de ideas.' },
+        { autor: 'Yanny', texto: 'Valiosa mirada latinoamericana comparada. Bastará con incrustar efectivamente los cuatro mapas, depurar las referencias en formato APA y pulir errores ortotipográficos.' }
+      ],
+      pendientes: ['Incrustar 4 mapas del archivo ZIP', 'Mejorar conclusión y APA'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-17',
+      num: 17,
+      autor: 'Valeria Becerra y Felipe Mattos',
+      titulo: 'Todas y todos: el fuego: un escrito hecho a cuatro manos y dos corazones',
+      modulo: 'Módulo II: Relatos',
+      tipo: 'Relato',
+      estado: 'Recibido',
+      driveUrl: 'https://drive.google.com/file/d/1wMd7LWNYN5T1U205u8fqXPRsE05nHCwp/view',
+      comentariosDrive: [],
+      pendientes: ['Pendiente evaluación de 2 pares'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 0, rigurosidad: 0, estilo: 0, formato: 0, grafico: 0 }
+    },
+    {
+      id: 'art-18',
+      num: 18,
+      autor: 'Bárbara Jerez y Yanny Figueroa',
+      titulo: 'Cuidar el territorio en tiempos de megaincendio: Contribuciones comunitarias',
+      modulo: 'Módulo V: Transiciones & Restauración',
+      tipo: 'Comunitario / Académico',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1qbGjjpUY9A6GaiQtzc-gKRgq7PVYZUGC/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Interesante, pertinente y propositivo. Carece de figuras / ilustraciones.' }
+      ],
+      pendientes: ['Incorporar figuras / ilustraciones'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 0 }
+    },
+    {
+      id: 'art-19',
+      num: 19,
+      autor: 'Gary Hughes',
+      titulo: 'Un espejo cargado de humo refleja la influencia de California en Chile',
+      modulo: 'Módulo VI: Conexión Internacional',
+      tipo: 'Ensayo',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1JG4RSkpJ6O7Gdsxj1c_NUBH_SvTHjQmY/edit',
+      comentariosDrive: [
+        { autor: 'Silvana', texto: 'Aborda las relaciones ecosistémicas entre California y la zona centro sur de Chile y las condiciones ecológicas que propician el fuego. Requiere algunas mejoras en redacción. Explicar en nota al pie qué es "Estado dorado".' }
+      ],
+      pendientes: ['Mejoras menores de redacción', 'Nota al pie sobre "Estado dorado"'],
+      rightsSigned: false,
+      figuresOk: true,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 15, formato: 15, grafico: 20 }
+    },
+    {
+      id: 'art-20',
+      num: 20,
+      autor: 'Claudio Donoso',
+      titulo: 'Monocultivos e Incendios Forestales',
+      modulo: 'Módulo I: Dinámicas Ecológicas',
+      tipo: 'Científico / Vivencial',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1HF-F5SyDIJllsG0jAn_wsnS-_ogwcpcT/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Interesante, pertinente y sensible. Falta indicar la autoría de las fotos.' }
+      ],
+      pendientes: ['Indicar autoría de las fotografías'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 25, estilo: 20, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-21',
+      num: 21,
+      autor: 'Francisca Jara Osses',
+      titulo: 'Cuando la comunidad se convierte en refugio',
+      modulo: 'Módulo II: Relatos',
+      tipo: 'Relato Vivencial',
+      estado: 'Con observaciones',
+      driveUrl: 'https://docs.google.com/document/d/1jCYKN9U4FzoK5xazzv1jO922UGY5oq1D/edit',
+      comentariosDrive: [
+        { autor: 'Silvana', texto: 'Relato vivencial sobre la experiencia desde la perspectiva de ser voluntarios/as en contexto de la catástrofe por los incendios del 2026. Requiere algunas correcciones ortográficas menores.' }
+      ],
+      pendientes: ['Correcciones ortográficas menores'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 10 }
+    },
+    {
+      id: 'art-22',
+      num: 22,
+      autor: 'Isaura Vega',
+      titulo: 'Agua por fuego, fuego por agua',
+      modulo: 'Módulo II: Relatos',
+      tipo: 'Relato Vivencial',
+      estado: 'En revisión',
+      driveUrl: 'https://docs.google.com/document/u/0/d/1eh2LStRNSTVNCvoCOcKvUjjZKQhHGITg/edit',
+      comentariosDrive: [
+        { autor: 'Rayén', texto: 'Aborda la vivencia de una niña campesina que vivió el cambio del paisaje desde una zona agrícola en el Valle del Itata a la expansión forestal y los incendios de 2012, 2017, 2023 y 2026.' }
+      ],
+      pendientes: ['Segunda revisión par'],
+      rightsSigned: false,
+      figuresOk: false,
+      publishedAsDraft: false,
+      rubric: { relevancia: 20, rigurosidad: 20, estilo: 20, formato: 15, grafico: 10 }
+    }
+  ];
+
+  // Estado persistido
+  let state = loadState();
+  let selectedId = state.articles[0]?.id || 'art-01';
+  let activeSubtab = 'articulos'; // 'articulos' | 'monitoreo'
+  let searchFilter = '';
+  let statusFilter = 'todos';
+
+  // Motor TTS (Audiolibro portado de Almenara)
+  const tts = {
+    voices: [],
+    voiceURI: '',
+    rate: 1.0,
+    playing: false,
+    paused: false,
+    paragraphs: [],
+    currentIdx: 0,
+    token: 0
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.articles)) {
+          // Asegurar que todos los 22 artículos existan
+          INITIAL_ARTICLES.forEach(base => {
+            if (!parsed.articles.some(a => a.id === base.id)) {
+              parsed.articles.push(normalizeArticle(base));
+            }
+          });
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Error cargando estado Sala Editorial:', e);
+    }
+    return {
+      articles: INITIAL_ARTICLES.map(normalizeArticle),
+      projectChecks: {
+        alquimiaForm: true,
+        alquimiaPresupuesto: true,
+        cartaKewimun: true,
+        cartaLimache: true,
+        cartaPongo: true,
+        cartaDerechosModelo: false,
+        entrevistas5Region: false,
+        definirUnODosLibros: false
+      }
+    };
+  }
+
+  function normalizeArticle(a) {
+    return {
+      ...a,
+      versions: a.versions || [], // [{ num: 1, label: 'Borrador 1', date: '...', text: '...' }]
+      activeVersionNum: a.activeVersionNum || 0,
+      highlights: a.highlights || [], // [{ id, versionLabel, quote, note, date }]
+      myComments: a.myComments || []  // [{ id, autor, versionLabel, texto, date }]
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error('Error guardando estado Sala Editorial:', e);
+    }
+  }
+
+  function getArticle(id) {
+    return state.articles.find(a => a.id === id) || state.articles[0];
+  }
+
+  function getActiveVersion(art) {
+    if (!art.versions || !art.versions.length) return null;
+    return art.versions.find(v => v.num === art.activeVersionNum) || art.versions[art.versions.length - 1];
+  }
+
+  function getRubricTotal(art) {
+    const r = art.rubric || {};
+    return (Number(r.relevancia) || 0) + (Number(r.rigurosidad) || 0) + (Number(r.estilo) || 0) + (Number(r.formato) || 0) + (Number(r.grafico) || 0);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==========================================================================
+  // MOTOR DE AUDIOLIBRO (PORTADO DE ALMENARA)
+  // ==========================================================================
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const all = window.speechSynthesis.getVoices() || [];
+    all.sort((a, b) => {
+      const aEs = /^es/i.test(a.lang) ? 0 : /^en/i.test(a.lang) ? 1 : 2;
+      const bEs = /^es/i.test(b.lang) ? 0 : /^en/i.test(b.lang) ? 1 : 2;
+      if (aEs !== bEs) return aEs - bEs;
+      return (a.name || '').localeCompare(b.name || '');
+    });
+    tts.voices = all;
+    if (!tts.voiceURI && all.length) {
+      const pref = all.find(v => /^es-CL/i.test(v.lang)) || all.find(v => /^es/i.test(v.lang)) || all[0];
+      if (pref) tts.voiceURI = pref.voiceURI;
+    }
+    const sel = document.getElementById('edTtsVoice');
+    if (sel) {
+      sel.innerHTML = all.map(v =>
+        `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === tts.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+      ).join('');
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function stopTts() {
+    tts.token += 1;
+    tts.playing = false;
+    tts.paused = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    updateTtsUI();
+  }
+
+  function speakParagraph(idx) {
+    if (!('speechSynthesis' in window)) {
+      alert('Tu navegador no soporta síntesis de voz (Web Speech API).');
+      return;
+    }
+    if (!tts.paragraphs.length) return;
+    if (idx < 0) idx = 0;
+    if (idx >= tts.paragraphs.length) {
+      stopTts();
+      return;
+    }
+    tts.token += 1;
+    const myToken = tts.token;
+    tts.currentIdx = idx;
+    tts.playing = true;
+    tts.paused = false;
+    window.speechSynthesis.cancel();
+
+    const text = tts.paragraphs[idx];
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = tts.rate;
+    const voice = tts.voices.find(v => v.voiceURI === tts.voiceURI);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    } else {
+      u.lang = 'es-CL';
+    }
+
+    u.onend = () => {
+      if (myToken !== tts.token) return;
+      if (tts.currentIdx + 1 < tts.paragraphs.length) {
+        speakParagraph(tts.currentIdx + 1);
+      } else {
+        stopTts();
+      }
+    };
+    u.onerror = (ev) => {
+      if (myToken !== tts.token) return;
+      if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+      if (tts.currentIdx + 1 < tts.paragraphs.length) speakParagraph(tts.currentIdx + 1);
+      else stopTts();
+    };
+
+    updateTtsUI();
+    window.speechSynthesis.speak(u);
+  }
+
+  function updateTtsUI() {
+    const btn = document.getElementById('edTtsPlayBtn');
+    const prog = document.getElementById('edTtsProgress');
+    if (btn) {
+      btn.innerText = tts.playing ? (tts.paused ? '▶ Reanudar' : '⏸ Pausar') : '🎧 Escuchar Artículo';
+    }
+    if (prog) {
+      prog.innerText = tts.paragraphs.length
+        ? `Párrafo ${Math.min(tts.currentIdx + 1, tts.paragraphs.length)} / ${tts.paragraphs.length}`
+        : 'Sin texto cargado';
+    }
+    document.querySelectorAll('.ed-para').forEach((el, i) => {
+      el.classList.toggle('ed-para-speaking', tts.playing && i === tts.currentIdx);
+      if (tts.playing && i === tts.currentIdx) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
+
+  // ==========================================================================
+  // RENDER PRINCIPAL DE LA SALA EDITORIAL
+  // ==========================================================================
+  function renderEditorialRoot() {
+    const root = document.getElementById('editorialWorkspaceRoot');
+    if (!root) return;
+
+    const totalArts = state.articles.length;
+    const withDraftText = state.articles.filter(a => a.versions && a.versions.length > 0).length;
+    const withBorrador2 = state.articles.filter(a => a.versions && a.versions.length >= 2).length;
+    const pendingEval = state.articles.filter(a => !a.comentariosDrive.length && !a.myComments.length).length;
+    const publishedCount = state.articles.filter(a => a.publishedAsDraft).length;
+
+    root.innerHTML = `
+      <!-- Banner Superior Sala Editorial -->
+      <div class="strategy-hero-banner" style="margin-bottom:18px;">
+        <div style="max-width:68ch;">
+          <span class="mod-badge" style="background:rgba(221,161,54,0.2);color:var(--admin-accent-hover);border:1px solid rgba(221,161,54,0.4);margin-bottom:8px;display:inline-block;">
+            📖 SALA EDITORIAL INTERNA · ANTI-ALUCINACIONES (SOLO TEXTOS REALES)
+          </span>
+          <h2 style="font-family:'Archivo',sans-serif;font-size:1.5rem;color:#FFF;margin-bottom:6px;">
+            Libro Colectivo «Chile en Llamas» — Gestión de Borradores, Audiolibro & Rúbrica
+          </h2>
+          <p style="font-size:0.88rem;color:#C9D6CE;line-height:1.5;margin:0;">
+            Lee y escucha los 22 artículos reales de la carpeta <strong>ARTÍCULOS</strong>, reemplaza <strong>Borrador 1 → Borrador 2 → Versión Final</strong> conservando historial, destaca fragmentos, agrega tus comentarios y decide cuándo publicar cada borrador real en la web.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
+          <a href="https://drive.google.com/drive/folders/1K33z6OTgHSWf2ME7v6qvUny8pl361d9H" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.8rem;">
+            📂 Carpeta ARTÍCULOS ↗
+          </a>
+          <a href="https://docs.google.com/document/d/1geFgwPsQQSGxWz0nyx8t9ovp7-wJbwevMsDXJkr7t7o/edit?tab=t.bcarkrrd222t" target="_blank" rel="noopener" class="btn-admin btn-admin-primary" style="font-size:0.8rem;">
+            📄 Doc Maestro Libro ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- KPIs Rápidos -->
+      <div class="kpi-row" style="margin-bottom:18px;">
+        <div class="kpi-box">
+          <span class="kpi-box-title">Artículos en Catálogo</span>
+          <span class="kpi-box-value">${totalArts}</span>
+          <small style="color:var(--admin-text-muted);font-size:0.74rem;">${withDraftText} cargados en lector · ${withBorrador2} en Borrador 2+</small>
+        </div>
+        <div class="kpi-box pending">
+          <span class="kpi-box-title">Sin Evaluación Aún</span>
+          <span class="kpi-box-value">${pendingEval}</span>
+          <small style="color:var(--admin-text-muted);font-size:0.74rem;">Requieren revisión de 2 pares</small>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-box-title">Publicados en Web</span>
+          <span class="kpi-box-value">${publishedCount}</span>
+          <small style="color:var(--admin-text-muted);font-size:0.74rem;">Borradores reales visibles</small>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-box-title">Derechos CC BY-NC-SA</span>
+          <span class="kpi-box-value">${state.articles.filter(a => a.rightsSigned).length}/${totalArts}</span>
+          <small style="color:var(--admin-text-muted);font-size:0.74rem;">Cartas de autorización firmadas</small>
+        </div>
+      </div>
+
+      <!-- Sub-navegación Sala Editorial -->
+      <div class="strategy-subnav" style="margin-bottom:18px;">
+        <button type="button" class="strategy-subtab-btn ${activeSubtab === 'articulos' ? 'active' : ''}" onclick="window.edSwitchSubtab('articulos')">
+          📚 1. Lector, Audiolibro & Versiones (22 Artículos)
+        </button>
+        <button type="button" class="strategy-subtab-btn ${activeSubtab === 'monitoreo' ? 'active' : ''}" onclick="window.edSwitchSubtab('monitoreo')">
+          📊 2. Monitoreo Global del Proyecto (Drive, Fondos y Entrevistas)
+        </button>
+      </div>
+
+      <div id="edSubtabBody"></div>
+    `;
+
+    if (activeSubtab === 'articulos') {
+      renderArticlesWorkspace();
+    } else {
+      renderProjectMonitor();
+    }
+  }
+
+  function renderArticlesWorkspace() {
+    const body = document.getElementById('edSubtabBody');
+    if (!body) return;
+
+    const filtered = state.articles.filter(a => {
+      const q = searchFilter.toLowerCase();
+      const matchQ = !q || a.titulo.toLowerCase().includes(q) || a.autor.toLowerCase().includes(q) || a.modulo.toLowerCase().includes(q);
+      const matchSt = statusFilter === 'todos'
+        || (statusFilter === 'sin-eval' && !a.comentariosDrive.length && !a.myComments.length)
+        || (statusFilter === 'publicados' && a.publishedAsDraft)
+        || a.estado === statusFilter;
+      return matchQ && matchSt;
+    });
+
+    const art = getArticle(selectedId);
+    const activeVer = getActiveVersion(art);
+    const rubricTotal = getRubricTotal(art);
+
+    // Preparar párrafos para el lector y TTS
+    tts.paragraphs = activeVer && activeVer.text
+      ? activeVer.text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+      : [];
+
+    body.innerHTML = `
+      <div class="ed-split-layout">
+        <!-- COLUMNA IZQUIERDA: LISTA DE 22 ARTÍCULOS -->
+        <div class="admin-card ed-list-pane" style="padding:14px;margin:0;">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+            <input type="text" class="form-control-admin" placeholder="🔍 Filtrar por autor, título o módulo..." value="${escapeHtml(searchFilter)}" oninput="window.edSetSearch(this.value)" style="font-size:0.82rem;padding:8px 10px;">
+            <select class="form-control-admin" onchange="window.edSetStatusFilter(this.value)" style="font-size:0.8rem;padding:6px 10px;">
+              <option value="todos" ${statusFilter === 'todos' ? 'selected' : ''}>Todos los estados (${state.articles.length})</option>
+              <option value="sin-eval" ${statusFilter === 'sin-eval' ? 'selected' : ''}>⚠️ Sin evaluación aún</option>
+              <option value="Recibido" ${statusFilter === 'Recibido' ? 'selected' : ''}>Recibido</option>
+              <option value="En revisión" ${statusFilter === 'En revisión' ? 'selected' : ''}>En revisión</option>
+              <option value="Con observaciones" ${statusFilter === 'Con observaciones' ? 'selected' : ''}>Con observaciones</option>
+              <option value="Borrador 2 recibido" ${statusFilter === 'Borrador 2 recibido' ? 'selected' : ''}>Borrador 2 recibido</option>
+              <option value="Aprobado" ${statusFilter === 'Aprobado' ? 'selected' : ''}>Aprobado</option>
+              <option value="publicados" ${statusFilter === 'publicados' ? 'selected' : ''}>🌐 Publicados en Web</option>
+            </select>
+          </div>
+
+          <div class="ed-article-list">
+            ${filtered.map(a => {
+              const v = getActiveVersion(a);
+              const isSelected = a.id === art.id;
+              const noEval = !a.comentariosDrive.length && !a.myComments.length;
+              return `
+                <button type="button" class="ed-article-item ${isSelected ? 'active' : ''}" onclick="window.edSelectArticle('${a.id}')">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="ed-num-pill">#${String(a.num).padStart(2, '0')} · ${escapeHtml(a.estado)}</span>
+                    <span style="font-size:0.7rem;color:var(--admin-accent-hover);font-family:'IBM Plex Mono',monospace;">
+                      ${v ? escapeHtml(v.label) : 'Sin texto'} ${a.publishedAsDraft ? '· 🌐' : ''} ${noEval ? '· ⚠️' : ''}
+                    </span>
+                  </div>
+                  <div class="ed-item-title">${escapeHtml(a.titulo)}</div>
+                  <div class="ed-item-meta">${escapeHtml(a.autor)} · ${escapeHtml(a.modulo)}</div>
+                </button>
+              `;
+            }).join('') || '<p style="font-size:0.84rem;color:var(--admin-text-muted);text-align:center;padding:20px;">Sin resultados.</p>'}
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: VISOR, AUDIOLIBRO, VERSIONADO, DESTACADOS Y RÚBRICA -->
+        <div class="ed-detail-pane">
+          <!-- Cabecera del Artículo -->
+          <div class="admin-card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+              <div style="flex:1;min-width:260px;">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:0.74rem;color:var(--admin-accent-hover);">
+                  ARTÍCULO #${String(art.num).padStart(2, '0')} · ${escapeHtml(art.modulo.toUpperCase())} · ${escapeHtml(art.tipo)}
+                </span>
+                <h3 style="font-size:1.25rem;color:#FFF;margin:4px 0 6px;line-height:1.25;">${escapeHtml(art.titulo)}</h3>
+                <div style="font-size:0.86rem;color:#C9D6CE;">✍️ Autoría: <strong>${escapeHtml(art.autor)}</strong></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="${escapeHtml(art.driveUrl)}" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.78rem;">
+                  📂 Abrir Original en Drive ↗
+                </a>
+                <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.78rem;" onclick="window.edExportReport('${art.id}')">
+                  📋 Copiar Dictamen (.md)
+                </button>
+              </div>
+            </div>
+
+            <!-- Controles de Estado, Versiones y Publicación Web -->
+            <div class="ed-controls-bar">
+              <div>
+                <label style="font-size:0.72rem;color:var(--admin-text-muted);display:block;margin-bottom:3px;">Estado Editorial</label>
+                <select class="form-control-admin" style="padding:6px 10px;font-size:0.8rem;" onchange="window.edUpdateStatus('${art.id}', this.value)">
+                  ${['Recibido', 'En revisión', 'Con observaciones', 'Borrador 2 recibido', 'Aprobado'].map(st =>
+                    `<option value="${st}" ${art.estado === st ? 'selected' : ''}>${st}</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label style="font-size:0.72rem;color:var(--admin-text-muted);display:block;margin-bottom:3px;">Versión Activa (${art.versions.length} guardadas)</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <select class="form-control-admin" style="padding:6px 10px;font-size:0.8rem;" onchange="window.edSelectVersion('${art.id}', Number(this.value))" ${art.versions.length ? '' : 'disabled'}>
+                    ${art.versions.length
+                      ? art.versions.map(v => `<option value="${v.num}" ${v.num === (activeVer ? activeVer.num : 0) ? 'selected' : ''}>${escapeHtml(v.label)} (${escapeHtml(v.date)})</option>`).join('')
+                      : '<option value="0">Sin borrador cargado aún</option>'
+                    }
+                  </select>
+                  <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.76rem;padding:6px 10px;white-space:nowrap;" onclick="window.edToggleUploadBox()">
+                    ⬆ Cargar ${art.versions.length === 0 ? 'Borrador 1' : 'Borrador ' + (art.versions.length + 1)}
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:14px;">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;">
+                  <input type="checkbox" ${art.rightsSigned ? 'checked' : ''} onchange="window.edToggleFlag('${art.id}', 'rightsSigned', this.checked)">
+                  <span>Carta CC BY-NC-SA</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;">
+                  <input type="checkbox" ${art.figuresOk ? 'checked' : ''} onchange="window.edToggleFlag('${art.id}', 'figuresOk', this.checked)">
+                  <span>Figuras OK</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;color:var(--admin-accent-hover);font-weight:600;">
+                  <input type="checkbox" ${art.publishedAsDraft ? 'checked' : ''} onchange="window.edTogglePublish('${art.id}', this.checked)">
+                  <span>🌐 Publicar Borrador en Web</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Caja colapsable para Cargar/Reemplazar Borrador 1 -> Borrador 2 -> Versión Final -->
+            <div id="edUploadVersionBox" style="display:none;margin-top:14px;padding:14px;background:rgba(0,0,0,0.3);border:1px dashed var(--admin-accent);border-radius:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:0.88rem;color:var(--admin-accent-hover);">
+                  ⬆ Cargar texto literal real (crea ${art.versions.length === 0 ? 'Borrador 1' : 'Borrador ' + (art.versions.length + 1)} y reemplaza la versión activa)
+                </strong>
+                <label class="btn-admin btn-admin-outline" style="font-size:0.75rem;padding:4px 10px;cursor:pointer;margin:0;">
+                  📄 Importar archivo .txt / .md
+                  <input type="file" accept=".txt,.md,.text" style="display:none;" onchange="window.edReadLocalFile(this)">
+                </label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-bottom:10px;">
+                <input type="text" id="edNewVersionLabel" class="form-control-admin" value="${art.versions.length === 0 ? 'Borrador 1' : 'Borrador ' + (art.versions.length + 1)}" placeholder="Ej. Borrador 2 (post-observaciones)">
+                <input type="text" id="edNewVersionNote" class="form-control-admin" placeholder="Nota de versión (ej. Incorpora citas APA y nueva introducción)">
+              </div>
+              <textarea id="edNewVersionText" class="form-control-admin" rows="6" placeholder="Pega aquí el texto literal del artículo (párrafos separados por línea en blanco). No se modifica ni resume nada."></textarea>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.8rem;" onclick="window.edSaveNewVersion('${art.id}')">
+                  💾 Guardar Nueva Versión
+                </button>
+                <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.8rem;" onclick="window.edToggleUploadBox()">
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BARRA DE AUDIOLIBRO (PORTADA DE ALMENARA) -->
+          <div class="admin-card ed-tts-bar" style="margin-bottom:14px;padding:12px 16px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="edTtsPlayBtn" class="btn-admin btn-admin-primary" style="font-size:0.8rem;padding:6px 12px;" onclick="window.edTtsToggle()">
+                  🎧 Escuchar Artículo
+                </button>
+                <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.78rem;padding:6px 10px;" onclick="window.edTtsPrev()" title="Párrafo anterior">⏮</button>
+                <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.78rem;padding:6px 10px;" onclick="window.edTtsNext()" title="Párrafo siguiente">⏭</button>
+                <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.78rem;padding:6px 10px;" onclick="window.edTtsStop()" title="Detener">⏹</button>
+                <span id="edTtsProgress" style="font-family:'IBM Plex Mono',monospace;font-size:0.76rem;color:var(--admin-accent-hover);">
+                  ${tts.paragraphs.length ? `Párrafo 1 / ${tts.paragraphs.length}` : 'Sin texto cargado'}
+                </span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="edTtsRate" class="form-control-admin" style="width:auto;padding:4px 8px;font-size:0.76rem;" onchange="window.edTtsSetRate(Number(this.value))">
+                  ${[0.8, 1.0, 1.2, 1.5, 1.8, 2.0].map(r => `<option value="${r}" ${tts.rate === r ? 'selected' : ''}>${r}x</option>`).join('')}
+                </select>
+                <select id="edTtsVoice" class="form-control-admin" style="max-width:210px;padding:4px 8px;font-size:0.76rem;" onchange="window.edTtsSetVoice(this.value)">
+                  ${tts.voices.map(v => `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === tts.voiceURI ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- LECTOR DE TEXTO LITERAL + DESTACADOS -->
+          <div class="admin-card" style="margin-bottom:14px;">
+            <div class="admin-card-header" style="margin-bottom:12px;">
+              <div>
+                <h4 style="margin:0;font-size:1rem;color:#FFF;">
+                  📄 Texto Literal ${activeVer ? `— ${escapeHtml(activeVer.label)}` : '(Pendiente de carga local)'}
+                </h4>
+                <small style="color:var(--admin-text-muted);font-size:0.76rem;">
+                  ${activeVer ? `Cargado el ${escapeHtml(activeVer.date)}${activeVer.note ? ' · ' + escapeHtml(activeVer.note) : ''} · Haz clic en un párrafo para escucharlo o selecciona texto para destacarlo.` : 'Abre el archivo en Drive y pega el texto literal en "Cargar Borrador 1" para leerlo, escucharlo en audiolibro y destacar fragmentos aquí.'}
+                </small>
+              </div>
+              <button type="button" class="btn-admin btn-admin-outline" style="font-size:0.78rem;" onclick="window.edHighlightSelection('${art.id}')">
+                ✨ Destacar Selección
+              </button>
+            </div>
+
+            <div class="ed-reader-body" id="edReaderBody">
+              ${tts.paragraphs.length
+                ? tts.paragraphs.map((p, i) => `<p class="ed-para" onclick="window.edTtsSpeakFrom(${i})" title="Clic para escuchar desde este párrafo">${escapeHtml(p)}</p>`).join('')
+                : `<div style="padding:26px;text-align:center;color:var(--admin-text-muted);background:rgba(0,0,0,0.2);border-radius:8px;">
+                     <p style="margin-bottom:12px;">Aún no has cargado el texto literal de <strong>${escapeHtml(art.autor)}</strong> en el lector local.</p>
+                     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                       <a href="${escapeHtml(art.driveUrl)}" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.8rem;">📂 Ver documento en Google Drive ↗</a>
+                       <button type="button" class="btn-admin btn-admin-primary" style="font-size:0.8rem;" onclick="window.edToggleUploadBox()">⬆ Cargar Borrador 1 (Texto Literal)</button>
+                     </div>
+                   </div>`
+              }
+            </div>
+
+            ${art.highlights.length ? `
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--admin-card-border);">
+                <h5 style="font-size:0.86rem;color:var(--admin-accent-hover);margin-bottom:8px;">✨ Fragmentos Destacados (${art.highlights.length})</h5>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${art.highlights.map(h => `
+                    <div style="background:rgba(221,161,54,0.12);border-left:3px solid var(--admin-accent);padding:8px 12px;border-radius:4px;font-size:0.82rem;">
+                      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--admin-accent-hover);">${escapeHtml(h.versionLabel)} · ${escapeHtml(h.date)}</span>
+                        <button type="button" style="color:#FFA8A8;font-size:0.74rem;cursor:pointer;" onclick="window.edDeleteHighlight('${art.id}', '${h.id}')">✕</button>
+                      </div>
+                      <blockquote style="margin:0 0 4px;color:#FFF;font-style:italic;">«${escapeHtml(h.quote)}»</blockquote>
+                      ${h.note ? `<div style="color:#C9D6CE;">📝 ${escapeHtml(h.note)}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- COMENTARIOS DEL COMITÉ EDITORIAL (DRIVE) + COMENTARIOS PROPIOS + RÚBRICA PAUTA -->
+          <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;" class="ed-bottom-grid">
+            <!-- Comentarios -->
+            <div class="admin-card" style="margin:0;">
+              <h4 style="font-size:0.98rem;color:#FFF;margin-bottom:10px;">💬 Observaciones del Comité Editorial (LIBRO Chile en Llamas)</h4>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                ${art.comentariosDrive.length
+                  ? art.comentariosDrive.map(c => `
+                      <div style="background:rgba(0,0,0,0.28);border-left:3px solid #4E8262;padding:10px 12px;border-radius:6px;font-size:0.83rem;">
+                        <strong style="color:#8CF0BA;display:block;margin-bottom:3px;">${escapeHtml(c.autor)} (Drive · Contribuciones):</strong>
+                        <span style="color:#E2EAE5;line-height:1.45;">${escapeHtml(c.texto)}</span>
+                      </div>
+                    `).join('')
+                  : '<div style="padding:10px 12px;background:rgba(194,75,42,0.16);border-left:3px solid #D64020;border-radius:6px;font-size:0.82rem;color:#FFC7BA;">⚠️ Sin comentarios registrados aún en la pestaña Contribuciones del Drive.</div>'
+                }
+                ${art.myComments.map(c => `
+                  <div style="background:rgba(221,161,54,0.1);border-left:3px solid var(--admin-accent);padding:10px 12px;border-radius:6px;font-size:0.83rem;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                      <strong style="color:var(--admin-accent-hover);">${escapeHtml(c.autor)} · ${escapeHtml(c.versionLabel)} (${escapeHtml(c.date)})</strong>
+                      <button type="button" style="color:#FFA8A8;font-size:0.72rem;" onclick="window.edDeleteComment('${art.id}', '${c.id}')">✕</button>
+                    </div>
+                    <span style="color:#F5F7F6;line-height:1.45;">${escapeHtml(c.texto)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <form onsubmit="window.edAddComment(event, '${art.id}')" style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--admin-card-border);">
+                <input type="text" id="edCommAuthor" class="form-control-admin" value="Daniel Santander" placeholder="Tu nombre" style="font-size:0.8rem;padding:6px 10px;">
+                <textarea id="edCommText" class="form-control-admin" rows="2" required placeholder="Escribe tu comentario o indicación para Borrador 2..."></textarea>
+                <button type="submit" class="btn-admin btn-admin-primary" style="font-size:0.8rem;align-self:flex-start;">+ Guardar Comentario</button>
+              </form>
+            </div>
+
+            <!-- Rúbrica PAUTA 100 pts -->
+            <div class="admin-card" style="margin:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h4 style="font-size:0.98rem;color:#FFF;margin:0;">📏 Rúbrica PAUTA</h4>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:0.95rem;font-weight:700;color:var(--admin-accent-hover);">${rubricTotal} / 100 pts</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:0.8rem;">
+                ${[
+                  ['relevancia', '1. Relevancia Temática y Enfoque Político', 20],
+                  ['rigurosidad', '2. Rigurosidad / APA o Impacto Comunicacional', 25],
+                  ['estilo', '3. Estilo Cercano y Accesibilidad', 20],
+                  ['formato', '4. Requisitos Técnicos (3–10 págs. Arial)', 15],
+                  ['grafico', '5. Material Gráfico con Autoría/Permiso', 20]
+                ].map(([key, label, max]) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <label style="color:#C9D6CE;flex:1;">${label} (máx ${max})</label>
+                    <input type="number" min="0" max="${max}" value="${art.rubric[key] || 0}" class="form-control-admin" style="width:68px;padding:4px 8px;text-align:center;" onchange="window.edUpdateRubric('${art.id}', '${key}', Number(this.value), ${max})">
+                  </div>
+                `).join('')}
+              </div>
+
+              ${art.pendientes && art.pendientes.length ? `
+                <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--admin-card-border);">
+                  <strong style="font-size:0.78rem;color:#FFA8A8;display:block;margin-bottom:6px;">Pendientes detectados:</strong>
+                  <ul style="margin:0 0 0 16px;font-size:0.78rem;color:#D6DFDA;display:flex;flex-direction:column;gap:4px;">
+                    ${art.pendientes.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderProjectMonitor() {
+    const body = document.getElementById('edSubtabBody');
+    if (!body) return;
+
+    const sinEval = state.articles.filter(a => !a.comentariosDrive.length && !a.myComments.length);
+    const sinFiguras = state.articles.filter(a => !a.figuresOk);
+    const chk = state.projectChecks || {};
+
+    body.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="ed-bottom-grid">
+        <!-- Alertas de Pendientes Editoriales -->
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:10px;">⚠️ Alertas Reales de Revisión (Drive)</h3>
+          <p style="font-size:0.84rem;color:var(--admin-text-muted);margin-bottom:12px;">
+            Artículos que requieren acción prioritaria del Comité Editorial según la tabla <em>Contribuciones</em>:
+          </p>
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:0.82rem;color:#FFA8A8;">Sin evaluación de pares (${sinEval.length}):</strong>
+            <ul style="margin:6px 0 0 18px;font-size:0.82rem;color:#E2EAE5;">
+              ${sinEval.map(a => `<li><a href="#" style="color:var(--admin-accent-hover);" onclick="window.edJumpToArticle('${a.id}');return false;">#${a.num} ${escapeHtml(a.autor)} — ${escapeHtml(a.titulo.slice(0, 55))}…</a></li>`).join('') || '<li>Todos tienen al menos una evaluación.</li>'}
+            </ul>
+          </div>
+          <div>
+            <strong style="font-size:0.82rem;color:var(--admin-accent-hover);">Figuras / permisos por verificar (${sinFiguras.length}):</strong>
+            <div style="font-size:0.8rem;color:#C9D6CE;margin-top:4px;">
+              ${sinFiguras.map(a => `#${a.num} ${escapeHtml(a.autor)}`).join(' · ')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestión de Fondos, Formalidades y Entrevistas -->
+        <div class="admin-card" style="margin:0;">
+          <h3 style="font-size:1.05rem;color:#FFF;margin-bottom:10px;">🗂️ Monitoreo General — Carpeta Proyecto</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;margin-bottom:14px;">
+            ${[
+              ['alquimiaForm', 'Postulación Fondo Alquimia 2026: Formulario Iniciativas Conjuntas'],
+              ['alquimiaPresupuesto', 'Postulación Fondo Alquimia: Presupuesto y planificación'],
+              ['cartaKewimun', 'Carta de Alianza: Kewimun (PDF en Drive)'],
+              ['cartaLimache', 'Carta de Alianza: Limache (PDF en Drive)'],
+              ['cartaPongo', 'Carta de Alianza: Fundación Pongo (PDF en Drive)'],
+              ['cartaDerechosModelo', 'Modelo de Carta de Autorización de Autores (CC BY-NC-SA)'],
+              ['entrevistas5Region', 'Entrevistas en terreno 5ª Región (Silvana, Juan y Matías)'],
+              ['definirUnODosLibros', 'Definición editorial: 1 solo libro o 2 publicaciones']
+            ].map(([k, label]) => `
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#E2EAE5;">
+                <input type="checkbox" ${chk[k] ? 'checked' : ''} onchange="window.edToggleProjectCheck('${k}', this.checked)">
+                <span>${label}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--admin-card-border);">
+            <a href="https://drive.google.com/drive/folders/10JjKI-mCM70bT0eoM2KrsOjJxPs8biCs" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.76rem;">📂 Carpeta Proyecto ↗</a>
+            <a href="https://docs.google.com/document/d/1Pp-EOXiU8o2J9fyYvFiNN-69xiA2QQ3QjRGXfgJvWWE/edit" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.76rem;">📝 Acta Reuniones ↗</a>
+            <a href="https://docs.google.com/spreadsheets/d/18BxtxNNPHgNtbVsIW0Ykh6MYjQhqcPh0w4l7TlWAaLw/edit" target="_blank" rel="noopener" class="btn-admin btn-admin-outline" style="font-size:0.76rem;">💰 Fondos Concursables ↗</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==========================================================================
+  // ACCIONES GLOBALES EXPUESTAS AL DOM
+  // ==========================================================================
+  window.edSwitchSubtab = (tab) => { activeSubtab = tab; stopTts(); renderEditorialRoot(); };
+  window.edSetSearch = (val) => { searchFilter = val; renderArticlesWorkspace(); };
+  window.edSetStatusFilter = (val) => { statusFilter = val; renderArticlesWorkspace(); };
+  window.edSelectArticle = (id) => { selectedId = id; stopTts(); renderArticlesWorkspace(); };
+  window.edJumpToArticle = (id) => { selectedId = id; activeSubtab = 'articulos'; stopTts(); renderEditorialRoot(); };
+
+  window.edToggleUploadBox = () => {
+    const box = document.getElementById('edUploadVersionBox');
+    if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.edReadLocalFile = (input) => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const ta = document.getElementById('edNewVersionText');
+      if (ta) ta.value = e.target.result || '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+
+  window.edSaveNewVersion = (artId) => {
+    const art = getArticle(artId);
+    const label = (document.getElementById('edNewVersionLabel')?.value || '').trim() || `Borrador ${art.versions.length + 1}`;
+    const note = (document.getElementById('edNewVersionNote')?.value || '').trim();
+    const text = (document.getElementById('edNewVersionText')?.value || '').trim();
+    if (!text) {
+      alert('Pega o importa el texto literal del borrador antes de guardar.');
+      return;
+    }
+    const nextNum = art.versions.length ? Math.max(...art.versions.map(v => v.num)) + 1 : 1;
+    art.versions.push({
+      num: nextNum,
+      label,
+      note,
+      date: new Date().toLocaleDateString('es-CL'),
+      text
+    });
+    art.activeVersionNum = nextNum;
+    if (nextNum >= 2 && art.estado === 'Con observaciones') {
+      art.estado = 'Borrador 2 recibido';
+    }
+    saveState();
+    syncPublishedDraftToBlog(art);
+    renderEditorialRoot();
+  };
+
+  window.edSelectVersion = (artId, verNum) => {
+    const art = getArticle(artId);
+    art.activeVersionNum = verNum;
+    saveState();
+    stopTts();
+    renderArticlesWorkspace();
+  };
+
+  window.edUpdateStatus = (artId, val) => {
+    const art = getArticle(artId);
+    art.estado = val;
+    saveState();
+    renderEditorialRoot();
+  };
+
+  window.edToggleFlag = (artId, field, checked) => {
+    const art = getArticle(artId);
+    art[field] = checked;
+    saveState();
+    renderEditorialRoot();
+  };
+
+  window.edToggleProjectCheck = (key, checked) => {
+    state.projectChecks[key] = checked;
+    saveState();
+  };
+
+  window.edUpdateRubric = (artId, key, val, max) => {
+    const art = getArticle(artId);
+    art.rubric[key] = Math.max(0, Math.min(max, isNaN(val) ? 0 : val));
+    saveState();
+    renderArticlesWorkspace();
+  };
+
+  // Publicar o despublicar borrador REAL en el blog (solo si tiene texto literal cargado)
+  function syncPublishedDraftToBlog(art) {
+    const postId = `libro-${art.id}`;
+    let posts = [];
+    try { posts = JSON.parse(localStorage.getItem('rf_blog_posts') || '[]'); } catch (e) { posts = []; }
+    if (!Array.isArray(posts)) posts = [];
+
+    const idx = posts.findIndex(p => p.id === postId);
+    const activeVer = getActiveVersion(art);
+
+    if (art.publishedAsDraft && activeVer && activeVer.text) {
+      const htmlContent = activeVer.text.split(/\n\s*\n/).map(p => `<p>${escapeHtml(p.trim())}</p>`).join('');
+      const postObj = {
+        id: postId,
+        cat: 'Borradores',
+        isDraft: true,
+        titulo: `[${activeVer.label.toUpperCase()} · LIBRO] ${art.titulo}`,
+        fecha: `${activeVer.label} · ${activeVer.date}`,
+        autor: art.autor,
+        territorio: art.modulo,
+        img: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
+        resumen: `Texto literal en revisión (${activeVer.label}) del libro colectivo «Chile en Llamas».`,
+        contenido: htmlContent,
+        comentarios: idx >= 0 ? (posts[idx].comentarios || []) : []
+      };
+      if (idx >= 0) posts[idx] = postObj;
+      else posts.unshift(postObj);
+      localStorage.setItem('rf_blog_posts', JSON.stringify(posts));
+    } else if (idx >= 0) {
+      posts.splice(idx, 1);
+      localStorage.setItem('rf_blog_posts', JSON.stringify(posts));
+    }
+  }
+
+  window.edTogglePublish = (artId, checked) => {
+    const art = getArticle(artId);
+    const activeVer = getActiveVersion(art);
+    if (checked && (!activeVer || !activeVer.text)) {
+      alert('Primero debes cargar el texto literal real (Borrador 1 o Borrador 2) para poder publicarlo en la web.');
+      renderArticlesWorkspace();
+      return;
+    }
+    art.publishedAsDraft = checked;
+    saveState();
+    syncPublishedDraftToBlog(art);
+    renderEditorialRoot();
+  };
+
+  window.edHighlightSelection = (artId) => {
+    const sel = window.getSelection();
+    const quote = sel ? sel.toString().trim() : '';
+    if (!quote) {
+      alert('Selecciona primero un fragmento del texto literal con el mouse para destacarlo.');
+      return;
+    }
+    const note = prompt('Nota opcional para este destacado:', '') || '';
+    const art = getArticle(artId);
+    const v = getActiveVersion(art);
+    art.highlights.unshift({
+      id: 'hl-' + Date.now(),
+      versionLabel: v ? v.label : 'Sin versión',
+      quote,
+      note: note.trim(),
+      date: new Date().toLocaleDateString('es-CL')
+    });
+    saveState();
+    renderArticlesWorkspace();
+  };
+
+  window.edDeleteHighlight = (artId, hlId) => {
+    const art = getArticle(artId);
+    art.highlights = art.highlights.filter(h => h.id !== hlId);
+    saveState();
+    renderArticlesWorkspace();
+  };
+
+  window.edAddComment = (e, artId) => {
+    e.preventDefault();
+    const autor = (document.getElementById('edCommAuthor')?.value || 'Evaluador').trim();
+    const texto = (document.getElementById('edCommText')?.value || '').trim();
+    if (!texto) return;
+    const art = getArticle(artId);
+    const v = getActiveVersion(art);
+    art.myComments.push({
+      id: 'cm-' + Date.now(),
+      autor,
+      versionLabel: v ? v.label : 'Revisión',
+      texto,
+      date: new Date().toLocaleDateString('es-CL')
+    });
+    saveState();
+    renderArticlesWorkspace();
+  };
+
+  window.edDeleteComment = (artId, cmId) => {
+    const art = getArticle(artId);
+    art.myComments = art.myComments.filter(c => c.id !== cmId);
+    saveState();
+    renderArticlesWorkspace();
+  };
+
+  window.edExportReport = (artId) => {
+    const art = getArticle(artId);
+    const v = getActiveVersion(art);
+    const lines = [
+      `# Dictamen Editorial — #${art.num} ${art.titulo}`,
+      `- **Autoría:** ${art.autor}`,
+      `- **Módulo:** ${art.modulo}`,
+      `- **Estado:** ${art.estado} | **Versión:** ${v ? v.label : 'Sin cargar'} | **Puntaje PAUTA:** ${getRubricTotal(art)}/100`,
+      `- **Drive:** ${art.driveUrl}`,
+      '',
+      '## Comentarios',
+      ...art.comentariosDrive.map(c => `- **${c.autor} (Drive):** ${c.texto}`),
+      ...art.myComments.map(c => `- **${c.autor} (${c.versionLabel}):** ${c.texto}`),
+      '',
+      '## Destacados',
+      ...art.highlights.map(h => `- (${h.versionLabel}) «${h.quote}» ${h.note ? '→ ' + h.note : ''}`)
+    ];
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      alert('Dictamen copiado en Markdown al portapapeles.');
+    }).catch(() => {
+      prompt('Copia el dictamen:', lines.join('\n'));
+    });
+  };
+
+  // Controles TTS
+  window.edTtsToggle = () => {
+    if (!tts.paragraphs.length) {
+      alert('Carga primero el texto literal del artículo para escucharlo.');
+      return;
+    }
+    if (!tts.playing) {
+      speakParagraph(tts.currentIdx || 0);
+    } else if (tts.paused) {
+      tts.paused = false;
+      window.speechSynthesis.resume();
+      updateTtsUI();
+    } else {
+      tts.paused = true;
+      window.speechSynthesis.pause();
+      updateTtsUI();
+    }
+  };
+  window.edTtsStop = stopTts;
+  window.edTtsPrev = () => speakParagraph(tts.currentIdx - 1);
+  window.edTtsNext = () => speakParagraph(tts.currentIdx + 1);
+  window.edTtsSpeakFrom = (idx) => speakParagraph(idx);
+  window.edTtsSetRate = (r) => { tts.rate = r; if (tts.playing && !tts.paused) speakParagraph(tts.currentIdx); };
+  window.edTtsSetVoice = (uri) => { tts.voiceURI = uri; if (tts.playing && !tts.paused) speakParagraph(tts.currentIdx); };
+
+  // Inicializar al cargar el DOM
+  document.addEventListener('DOMContentLoaded', () => {
+    renderEditorialRoot();
+  });
+})();
